@@ -80,7 +80,7 @@ A mechanism by which a slower consumer signals an upstream producer to reduce it
 A computation that reads a finite, typically large input dataset and writes out a new derived dataset while leaving the original input untouched. Designed primarily for high throughput over large volumes of data rather than sub-second response times.
 
 - **Main text refs:** Chapter 10 (Book pp. 389–438 | PDF pp. 411–460).
-- **See notes:** [Ch 10 — Batch Processing Overview](../03-Part-III-Derived-Data/Chapter-10/README.md) · [Ch 10 — MapReduce and Distributed Filesystems](../03-Part-III-Derived-Data/Chapter-10/02-MapReduce-and-Distributed-Filesystems.md)
+- **See notes:** [Ch 10 — Batch Processing Overview](../03-Part-III-Derived-Data/Chapter-10/README.md) · [Ch 10 — MapReduce and Distributed Filesystems](../03-Part-III-Derived-Data/Chapter-10/02-MapReduce-and-Distributed-Filesystems.md) · [Ch 10 — Beyond MapReduce](../03-Part-III-Derived-Data/Chapter-10/03-Beyond-MapReduce.md)
 - **Related:** [bounded](#bounded), [derived data](#derived-data), [stream process](S-Z.md#stream-process)
 
 ---

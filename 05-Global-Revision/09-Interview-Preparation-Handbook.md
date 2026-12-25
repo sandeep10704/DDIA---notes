@@ -1,10 +1,10 @@
 # 09 — Interview Preparation Handbook
 
-> **Purpose:** High-yield backend & distributed systems interview handbook synthesizing *Designing Data-Intensive Applications* (Ch 1–12, covering `12.1–12.3`): 20 rapid-fire conceptual Q&As, 8 end-to-end system design blueprints, classic interview traps, and a pre-interview readiness checklist.
+> **Purpose:** High-yield backend & distributed systems interview handbook synthesizing *Designing Data-Intensive Applications* (Ch 1–12, including `12.4`): 22 rapid-fire conceptual Q&As, 8 end-to-end system design blueprints, classic interview traps, and a pre-interview readiness checklist.
 
 ---
 
-## Part A — 20 Rapid-Fire Conceptual Q&As (Across All Chapters)
+## Part A — 22 Rapid-Fire Conceptual Q&As (Across All Chapters)
 
 1. **[Ch 1] Why is "average latency is 50 ms" useless? How do you aggregate `p99` across 20 servers?**
    - Mean hides slow outliers (often your most valuable customers). Use `p95`/`p99`/`p99.9` measured client-side via open-loop load testing. **Never average percentiles** — merge histograms (t-digest / HdrHistogram) (`Book pp. 14–16 | PDF pp. 36–38`).
@@ -46,6 +46,10 @@
     - CDC streams low-level DB mutations (safe to key-compact). Event sourcing logs immutable domain *intent* events — **compaction destroys prior history** needed for audit/replay (`Book pp. 454–459 | PDF pp. 476–481`).
 20. **[Ch 12] Explain "timeliness vs. integrity" and the end-to-end argument.**
     - Timeliness = up-to-date reads (violation = temporary eventual consistency). Integrity = no corruption/loss (violation = permanent inconsistency). Because TCP/2PC can't stop browser retries, enforce client-generated `request_id` end-to-end with `UNIQUE` constraints (`Book pp. 517–525 | PDF pp. 539–547`).
+21. **[Ch 12.4] Why are predictive-analytics feedback loops dangerous even without explicit protected attributes?**
+    - Correlated **proxy features** (e.g., ZIP code, credit history) reproduce discrimination, and decisions shape future training data (e.g., credit checks blocking hiring deepen debt → "algorithmic prison") (`Book pp. 534–537 | PDF pp. 556–559`).
+22. **[Ch 12.4] How do you reconcile immutable event logs with hard deletion / privacy laws?**
+    - Minimize collected PII, isolate mutable personal fields outside the immutable log (reference by pseudonymous ID), or encrypt per-user PII with a destructible key (*crypto-shredding*); remember GDPR took effect in 2018 (*post-2017 context*; DDIA discusses the 1995 EU Directive) (`Book pp. 539–543 | PDF pp. 561–565`).
 
 ---
 
@@ -142,4 +146,4 @@
 - [ ] **Justify starting simple:** Mention single-node limits before sharding or unbundling.
 - [ ] **Name exact guarantees:** Never say "consistent" unqualified — specify ACID invariant, eventual, causal, linearizable, or serializable.
 - [ ] **Trace failure modes aloud:** Network timeout (unknown outcome), GC pause (fencing token), failover (lost async writes / split brain), clock skew (logical clocks), compaction lag (LSM), rebalancing storms.
-- [ ] **Close the loop on operability & evolution:** Schema compatibility (rolling upgrades), observability (`p99`/`p99.9` histograms), idempotent retries (`request_id`), and auditing/scrubbing.
+- [ ] **Close the loop on operability, evolution & ethics:** Schema compatibility (rolling upgrades), observability (`p99`/`p99.9` histograms), idempotent retries (`request_id`), auditing/scrubbing, and data minimization / deletion / proxy-bias / human-recourse checks (`Ch 12.4`).

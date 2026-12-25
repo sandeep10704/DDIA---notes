@@ -238,7 +238,7 @@ sequenceDiagram
     Note over T43: "Application retries T43"
 ```
 
-**Diagram Explanation:** When T42 updates Alice (`shift_id=1234`), the database checks the non-blocking index-range lock on `doctors.shift_id` and sees T43 previously read that range — notifying T43 that its premise may be outdated (without blocking either transaction). T43 notifies T42 symmetrically when updating Bob. When T42 commits first, T43 has *not* yet committed, so T42 succeeds. When T43 later tries to commit, it sees that T42's conflicting write has committed and **aborts**. The tripwire entries are discarded once a transaction and all concurrent transactions finish.
+**Diagram Explanation:** When T42 updates Alice (`shift_id=1234`), the database checks the non-blocking index-range lock on `doctors.shift_id` and sees T43 previously read that range — notifying T43 that its premise may be outdated (without blocking either transaction). T43 notifies T42 symmetrically when updating Bob. When T42 commits first, T43 has *not* yet committed, so T42 succeeds. When T43 later tries to commit, it sees a **dangerous `rw`-antidependency structure** involving committed T42 and **aborts**. *(Note: unlike SI's simple "first committer wins" rule for write-write conflicts, SSI tracks `rw`-antidependency cycles — a single `rw` edge need not abort, and PostgreSQL may occasionally abort eagerly before `COMMIT` when pruning tracked locks.)* The tripwire entries are discarded once a transaction and all concurrent transactions finish.
 
 ### 4.5 Performance of SSI (`Book pp. 265–266 | PDF pp. 287–288`)
 

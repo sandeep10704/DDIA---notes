@@ -108,7 +108,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Microbatching** | Apache Spark Streaming | Medium (~1s) | Internal only | Mini-batch jobs; implicit tumbling window | Small batch = scheduling overhead; large = latency |
 | **Checkpointing** | Apache Flink | Low (sub-second) | Internal only | Barrier-triggered rolling state snapshots | Must discard or guard external side effects on rollback |
-| **Restricted Atomic Commit** | Dataflow, VoltDB, Kafka tx | Low–medium (batched) | **End-to-end** (within ecosystem) | State + output + offset committed atomically | Only works inside controlled/homogeneous infrastructure |
+| **Restricted Atomic Commit** | Dataflow, VoltDB *(Kafka tx planned as of Mar 2017; shipped Jun 2017)* | Low–medium (batched) | **End-to-end** (within ecosystem) | State + output + offset committed atomically | Only works inside controlled/homogeneous infrastructure |
 | **Idempotence + Metadata** | Storm Trident, custom sinks | Low | **End-to-end** (with DB guard) | Store broker offset with value; skip duplicates | Requires deterministic replay, strict ordering, fencing |
 
 ### State Recovery Trade-offs (`Book pp. 478–479 | PDF pp. 500–501`)

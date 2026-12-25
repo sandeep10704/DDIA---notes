@@ -72,23 +72,37 @@ class ReadRouter:
         self.leader = leader
         self.followers = followers
         self.window_sec = window_sec
+        # Single-process demo only — in production, store in a shared session store
+        # (with TTL eviction) so cross-device / multi-server requests see the write LSN.
         self.last_write_by_user = {}  # user_id -> (monotonic_ts, min_lsn)
+        self.max_follower_lag_sec = 60
 
     def record_write(self, user_id, write_lsn):
-        self.last_write_by_user[user_id] = (monotonic(), write_lsn)
+        prev = self.last_write_by_user.get(user_id)
+        min_lsn = max(prev[1], write_lsn) if prev is not None else write_lsn
+        self.last_write_by_user[user_id] = (monotonic(), min_lsn)
+
+    def _healthy_fresh_followers(self):
+        return [
+            f for f in self.followers.all_healthy()
+            if f.lag_sec <= self.max_follower_lag_sec
+        ]
 
     def pick_replica(self, user_id, require_own_writes=True):
         state = self.last_write_by_user.get(user_id)
+        candidates = self._healthy_fresh_followers()
         if not require_own_writes or state is None:
-            return self.followers.next_healthy()
+            return candidates[0] if candidates else self.leader
 
         ts, min_lsn = state
         if monotonic() - ts <= self.window_sec:
             # Prefer a follower already caught up to min_lsn; fallback to leader
-            fresh = [f for f in self.followers.all_healthy() if f.replay_lsn >= min_lsn]
+            fresh = [f for f in candidates if f.replay_lsn >= min_lsn]
             return fresh[0] if fresh else self.leader
-        return self.followers.next_healthy()
+        return candidates[0] if candidates else self.leader
 ```
+
+*(Code status: statically reviewed, not executed — `python3` unavailable in this sandbox.)*
 
 ---
 

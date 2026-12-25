@@ -135,7 +135,7 @@ Because delivery is asynchronous, reading directly from the log gives only **seq
 **2PC violates Termination** in the crash-stop model because if the coordinator (or any participant before voting) crashes permanently, surviving nodes cannot decide and wait forever (Book pp. 365–366 | PDF pp. 387–388).
 
 ### 28. How do epoch/ballot/view/term numbers and overlapping quorums break the "chicken-and-egg" problem of leader election?
-**Answer:** Instead of guaranteeing one leader for all time, consensus guarantees **at most one leader per epoch** (strictly increasing total order: epoch/ballot/view/term). Before a leader can decide a value, it runs **two rounds of majority quorum voting**: (1) electing the leader for epoch `e`, and (2) proposing a value under epoch `e` where voters only accept if they haven't promised to a higher epoch. Because any two majority quorums **must overlap in at least one node**, no stale leader can ever commit a conflicting value after a newer epoch has been formed (Book p. 368 | PDF p. 390).
+**Answer:** Instead of guaranteeing one leader for all time, consensus guarantees **at most one leader per epoch** (strictly increasing total order: epoch/ballot/view/term). Before a leader can decide a value, it runs **two rounds of majority quorum voting**: (1) electing the leader for epoch `e`, and (2) proposing a value under epoch `e` where voters only accept if they haven't promised to a higher epoch. Because any two majority quorums **must overlap in at least one node**, no stale leader can ever commit a conflicting value after a newer epoch has been formed — **provided** that after winning Round 1, the new leader **adopts and re-proposes the previously accepted value from the highest-numbered epoch** returned by the quorum (or enforces Raft's log-completeness check during election) so it can never overwrite an already-decided value (Book p. 368 | PDF p. 390).
 
 ### 29. What are the five main limitations of fault-tolerant consensus algorithms like Raft and Paxos?
 **Answer:** (Book p. 369 | PDF p. 391)
@@ -197,7 +197,7 @@ Because delivery is asynchronous, reading directly from the log gives only **seq
 **Reasoning & Answer:**
 - Classic **fencing token** failure (Ch 8 + Ch 9, Book p. 371 | PDF p. 393). Having a linearizable lock in ZooKeeper alone is **insufficient** if the downstream storage doesn't verify lock ownership!
 - **Fix:**
-  1. Use ZooKeeper's **monotonic `zxid`** (or sequential znode number) as a **fencing token** returned when acquiring the lock.
+  1. Use ZooKeeper's **monotonic `zxid`** (preferred) as a **fencing token** returned when acquiring the lock. *(Caveat: avoid relying on a sequential znode counter if the parent znode `/jobs` could ever be deleted and recreated, because sequential counters reset to `0`.)*
   2. Attach the fencing token to **every write request** sent to the shared storage system.
   3. The storage system tracks the highest token seen so far and **rejects any write with a lower token**. Worker 1's delayed post-GC write carries token `33`; since Worker 2 already wrote with token `34`, Worker 1's write is safely rejected.
   4. *(Additional operational detail:)* Also ensure ZooKeeper reads that gate leadership check use `sync()` if linearizability is required, and watch only the predecessor sequential znode to prevent herd effects.

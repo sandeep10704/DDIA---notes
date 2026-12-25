@@ -58,8 +58,8 @@ Instead of each partition indexing only its own documents, construct a **global 
 
 ```mermaid
 flowchart TD
-    Q["Query: color = red"] --> IP1["Index Partition 1 (color: s - z)"]
-    Q -.->|"Only hits owner!"| IP0["Index Partition 0 (color: a - r)"]
+    Q["Query: color = red"] -->|"Hits only owner!"| IP0["Index Partition 0 (color: a - r)"]
+    Q -.->|"Skipped"| IP1["Index Partition 1 (color: s - z)"]
 
     subgraph G0["Global Index Part 0 (a-r)"]
         C0["color:blue -> doc 45, 701"]
@@ -71,7 +71,7 @@ flowchart TD
     W -.->|"Async / Distributed Txn"| G1["Global Index Part (make: h-z)"]
 ```
 
-*Explanation:* Adapted conceptually from Figure 6-5 (Book p. 208 | PDF p. 230). Note a small visual correction for clarity: `red` starts with `r`, so it lives in the `a–r` index partition (IP0) while `s–z` (IP1) does not need to be queried at all! All document IDs for `color:red`—whether the document itself lives on P0 or P1—are stored together in one index entry. (The name **term-partitioned** comes from full-text search indexes, where *terms* are all words appearing in a document.)
+*Explanation:* Adapted conceptually from Figure 6-5 (Book p. 208 | PDF p. 230). Because `red` starts with `r`, the query routes strictly to the `a–r` index partition (`IP0`) while `s–z` (`IP1`) is skipped entirely. All document IDs for `color:red`—whether the document itself lives on P0 or P1—are stored together in one index entry. (The name **term-partitioned** comes from full-text search indexes, where *terms* are all words appearing in a document.)
 
 ### How Global Index Terms Are Partitioned
 - **By the term itself:** Enables efficient **range scans** on the indexed attribute (e.g., cars with asking price between `$5,000` and `$10,000`) (Book p. 208 | PDF p. 230).

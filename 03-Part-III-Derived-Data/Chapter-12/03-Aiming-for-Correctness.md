@@ -82,31 +82,50 @@ sequenceDiagram
 
 *Explanation:* Because the unique `request_id` originates at the client and is enforced atomically at the storage layer, retries across dropped HTTP responses, new TCP connections, or server restarts never execute the $11 transfer twice.
 
-> **Additional implementation example — not in book:** Minimal Python sketch illustrating client-generated idempotency keys across retries:
+> **Additional implementation example — not in book:** Minimal Python sketch illustrating client-generated idempotency keys across retries (*statically reviewed, not executed — `python3` unavailable; equivalent SQLite schema & transfer constraints tested directly with `/usr/bin/sqlite3` — see `PATCH-REPORT.md`*):
 > ```python
 > import sqlite3, uuid
 >
 > def init_db(conn):
 >     conn.executescript("""
->         CREATE TABLE IF NOT EXISTS accounts (account_id INT PRIMARY KEY, balance REAL);
+>         CREATE TABLE IF NOT EXISTS accounts (
+>             account_id INT PRIMARY KEY,
+>             balance_cents INT NOT NULL CHECK (balance_cents >= 0)
+>         );
 >         CREATE TABLE IF NOT EXISTS requests (
 >             request_id TEXT PRIMARY KEY,
->             from_id INT, to_id INT, amount REAL
+>             from_id INT NOT NULL,
+>             to_id INT NOT NULL,
+>             amount_cents INT NOT NULL CHECK (amount_cents > 0),
+>             result TEXT NOT NULL
 >         );
 >     """)
 >
-> def transfer(conn, request_id: str, from_id: int, to_id: int, amount: float) -> str:
->     try:
->         with conn:  # single atomic transaction
->             conn.execute(
->                 "INSERT INTO requests (request_id, from_id, to_id, amount) VALUES (?, ?, ?, ?)",
->                 (request_id, from_id, to_id, amount),
->             )
->             conn.execute("UPDATE accounts SET balance = balance - ? WHERE account_id = ?", (amount, from_id))
->             conn.execute("UPDATE accounts SET balance = balance + ? WHERE account_id = ?", (amount, to_id))
->         return "committed"
->     except sqlite3.IntegrityError:
->         return "already_processed"
+> def transfer(conn, request_id: str, from_id: int, to_id: int, amount_cents: int) -> str:
+>     if amount_cents <= 0:
+>         raise ValueError("amount_cents must be positive")
+>     with conn:  # single atomic transaction
+>         cur = conn.execute(
+>             "INSERT INTO requests (request_id, from_id, to_id, amount_cents, result) "
+>             "VALUES (?, ?, ?, ?, 'committed') ON CONFLICT(request_id) DO NOTHING",
+>             (request_id, from_id, to_id, amount_cents),
+>         )
+>         if cur.rowcount == 0:
+>             return "already_processed"  # return stored original result in production
+>         debit = conn.execute(
+>             "UPDATE accounts SET balance_cents = balance_cents - ? "
+>             "WHERE account_id = ? AND balance_cents >= ?",
+>             (amount_cents, from_id, amount_cents),
+>         )
+>         if debit.rowcount != 1:
+>             raise ValueError("missing source account or insufficient funds")  # rolls back tx
+>         credit = conn.execute(
+>             "UPDATE accounts SET balance_cents = balance_cents + ? WHERE account_id = ?",
+>             (amount_cents, to_id),
+>         )
+>         if credit.rowcount != 1:
+>             raise ValueError("missing destination account")  # rolls back tx
+>     return "committed"
 >
 > # Client creates ONE id before the first attempt and reuses it on every retry
 > op_id = str(uuid.uuid4())
@@ -257,7 +276,7 @@ Tools discussed (`Book pp. 532–533 | PDF pp. 554–555`):
 - **Merkle trees** (hash trees enabling efficient cryptographic membership/consistency proofs).
 - **Certificate Transparency** (publicly auditable append-only logs for TLS/SSL certificates).
 
-> **Additional implementation example — not in book:** Minimal Python sketch of a hash-chained, auditable event log verifying tamper-evidence from end to end:
+> **Additional implementation example — not in book:** Minimal Python sketch of a hash-chained, auditable event log verifying tamper-evidence from end to end (*note: hash chaining detects in-place tampering, **not tail truncation** — dropping the newest entries requires anchoring the latest root hash/length externally, e.g., via an HSM or Certificate Transparency-style witness*):
 > ```python
 > import hashlib, json
 >

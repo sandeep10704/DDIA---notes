@@ -1,6 +1,6 @@
 # 07 — System Design Trade-Offs (Master Decision Guide)
 
-> **Purpose:** Every major architectural fork in *Designing Data-Intensive Applications* condensed into decision matrices, failure modes, and a master selection flowchart — grounded strictly in Chapters 1–12 (`12.1–12.3`).
+> **Purpose:** Every major architectural fork in *Designing Data-Intensive Applications* condensed into decision matrices, failure modes, and a master selection flowchart — grounded strictly in Chapters 1–12 (`12.1–12.4`).
 
 ---
 
@@ -99,3 +99,14 @@ flowchart TD
 | **CDC vs. Event Sourcing** | CDC: transparent to CRUD apps; compaction safe. ES: rich domain intent & full audit | CDC: loses *why* change happened. ES: **no key-based compaction**, schema evolution harder | Enabling log compaction on Event Sourcing drops historical intent! | CDC for syncing legacy OLTP DBs; ES for ledgers, auditing, complex business workflows (`Book pp. 454–459 \| PDF pp. 476–481`) |
 | **Lambda vs. Unified (Kappa)** | Lambda: mature batch exactness. Unified: 1 codebase, no query-merge layer | Lambda: **2× code/ops**, hard non-additive merges. Unified: needs long-retention log + event time | Processing-time windows create fake spikes on restart (Fig. 11-7) | Avoid Lambda for complex joins/sessions; prefer **unified engine** (Flink/Beam/Kafka Streams) (`Book pp. 497–498 \| PDF pp. 519–520`) |
 | **Integrated DB vs. Unbundled Architecture** | Integrated: peak depth for 1 workload, low ops. Unbundled: **breadth**, fault isolation, team autonomy | Integrated: hits limits across diverse workloads. Unbundled: steep ops & config complexity | Premature microservices + Kafka when Postgres suffices | Integrated when 1 DB fits; Unbundled when combining OLTP + search + analytics + streams + ML (`Book pp. 502–503 \| PDF pp. 524–525`) |
+
+---
+
+## 8. Ethics, Privacy & Governance Trade-Offs ([Ch 12.4](../03-Part-III-Derived-Data/Chapter-12/04-Doing-the-Right-Thing.md))
+
+| Fork | Option A | Option B | Failure Mode / Risk | Guidance |
+| :--- | :--- | :--- | :--- | :--- |
+| **Data retention** | **Data maximization** (keep forever) | **Data minimization** (TTL / collect only what's needed) | Unbounded data becomes a **toxic asset** (breach/surveillance/power risk) | Default to least data & shortest retention serving a legitimate user purpose (`Book pp. 539–542 \| PDF pp. 561–564`) |
+| **Auditability vs. Erasure** | **Strict immutability** (append-only forever) | **Purgeable / crypto-shredded** personal data | Conflict with deletion obligations (EU Directive; post-2017 GDPR) | Separate immutable event facts from PII or use per-subject encryption keys (`Book pp. 542–543 \| PDF pp. 564–565`) |
+| **Automated decisions** | **Opaque ML scoring** | **Explainable model + human appeal/recourse** | Feedback loops & proxy-feature discrimination ("algorithmic prison") | Audit proxies, monitor disparate impact, preserve appeals (`Book pp. 534–537 \| PDF pp. 556–559`) |
+| **Data protection** | **Policy-only access control** | **Cryptographic access control / minimization** | Insider access, mission creep, legal compulsion | Don't retain readable data you cannot justify holding (`Book pp. 540–543 \| PDF pp. 562–565`) |

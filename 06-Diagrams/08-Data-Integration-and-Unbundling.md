@@ -106,7 +106,7 @@ sequenceDiagram
     API--xClient: Timeout (Did it commit? Unknown!)
     Client->>API: RETRY POST /transfer (SAME request_id = abc-123, $11)
     API->>DB: BEGIN; INSERT INTO requests(id=abc-123)
-    DB-->>API: UNIQUE CONSTRAINT VIOLATION (Already executed!)
+    DB-->>API: UNIQUE CONSTRAINT VIOLATION (Already executed — verify payload & return original committed result!)
     API-->>Client: Return OK (Zero double charge!)
 ```
 

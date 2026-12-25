@@ -43,10 +43,10 @@
 |---|---|---|
 | Rename field | ✅ Safe (tags don't change) | Backward only (`aliases` on reader) |
 | Change tag number | ❌ Never! | N/A (no tags) |
-| Add optional field w/ default | ✅ Full (new tag) | ✅ Full (must have `default`) |
-| Add required field | ❌ Breaks backward | ❌ Breaks backward (no `default`) |
-| Remove optional field w/ default | ✅ Full (**never reuse old tag!**) | ✅ Full (must have `default`) |
-| Remove required field | ❌ Breaks forward | ❌ Breaks forward (no `default`) |
+| Add field w/ default *(optional in PB/Thrift)* | ✅ Full (new tag) | ✅ Full (no `optional` keyword; must have `default`) |
+| Add field w/o default *(required in PB/Thrift)* | ❌ Breaks backward | ❌ Breaks backward (no `default`) |
+| Remove field w/ default *(optional in PB/Thrift)* | ✅ Full (**never reuse old tag!**) | ✅ Full (no `optional` keyword; must have `default`) |
+| Remove field w/o default *(required in PB/Thrift)* | ❌ Breaks forward | ❌ Breaks forward (no `default`) |
 | Change nullability | `optional` | Explicit `union { null, T }` (default = **first branch!**) |
 | `optional` → `repeated` | Protobuf: ✅ (old reads **last** item); Thrift: ❌ | N/A (use `array<T>`) |
 | Dynamic schema gen | Hard (manual tag tracking) | ✅ Excellent (no tags, name-based) |

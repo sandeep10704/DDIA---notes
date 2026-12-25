@@ -206,7 +206,7 @@ An ordering relation permitting a definite comparison (`<`, `>`, or `=`) between
 ### Total Order Broadcast
 `[Added term — not in book glossary]`
 
-A distributed messaging protocol (also called *atomic broadcast*) that guarantees two safety properties across all participating nodes: **reliable delivery** (if a message reaches one node, it reaches every node) and **totally ordered delivery** (all nodes receive messages in the exact same sequence). Formally equivalent to fault-tolerant *consensus*, it underpins state-machine replication and coordination services like ZooKeeper.
+A distributed messaging protocol (also called *atomic broadcast*) that guarantees two properties across all participating nodes: **reliable delivery** (*liveness/agreement* — if a message is delivered to one node, it is eventually delivered to all non-failed nodes) and **totally ordered delivery** (*safety* — all nodes deliver messages in the exact same sequence). Formally equivalent to fault-tolerant *consensus*, it underpins state-machine replication and coordination services like ZooKeeper.
 
 - **See notes:** [Ch 9 — Ordering Guarantees](../02-Part-II-Distributed-Data/Chapter-09/03-Ordering-Guarantees.md) · [Ch 9 — Distributed Transactions and Consensus](../02-Part-II-Distributed-Data/Chapter-09/04-Distributed-Transactions-and-Consensus.md)
 - **Related:** [consensus](A-F.md#consensus), [total order](#total-order), [ZooKeeper](#zookeeper)

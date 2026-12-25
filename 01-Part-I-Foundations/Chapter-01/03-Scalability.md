@@ -50,6 +50,7 @@ Tweets are simply appended to a global collection (`Book p. 11 | PDF p. 33`). Wh
 
 ```sql
 -- Exact query pattern from Book p. 11 | PDF p. 33
+-- (Note: book prose states "sorted by time", though the illustrative SQL omits ORDER BY tweets.timestamp DESC.)
 SELECT tweets.*, users.* FROM tweets
   JOIN users   ON tweets.sender_id = users.id
   JOIN follows ON follows.followee_id = users.id
@@ -263,9 +264,13 @@ Monitoring dashboards typically track rolling windows (e.g., last 10 minutes) up
 import math
 
 def percentile(values: list[float], pct: float) -> float:
-    """Exact nearest-rank percentile for educational illustration."""
+    """Exact nearest-rank percentile for educational illustration.
+    Statically reviewed, not executed (python3 unavailable in this sandbox).
+    """
     if not values:
         raise ValueError("Empty sample")
+    if not (0.0 <= pct <= 100.0):
+        raise ValueError("pct must be in [0, 100]")
     ordered = sorted(values)
     idx = max(0, math.ceil((pct / 100.0) * len(ordered)) - 1)
     return ordered[idx]

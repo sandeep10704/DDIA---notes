@@ -175,7 +175,7 @@ In batch processing (Ch. 10), retrying a failed task is safe: inputs are immutab
 
 ### Atomic Commit Revisited (`Book pp. 477–478 | PDF pp. 499–500`)
 
-True end-to-end effectively-once requires all outputs, side effects, local state updates, and consumer offset commits to succeed or fail **atomically**. Traditional XA/2PC (Ch. 9) is heavyweight across heterogeneous systems, but **restricted internal atomic commit** protocols work efficiently when managed within a single framework (e.g., **Google Cloud Dataflow**, **VoltDB**, and **Kafka transactions**). Overhead is amortized by committing multiple messages per transaction.
+True end-to-end effectively-once requires all outputs, side effects, local state updates, and consumer offset commits to succeed or fail **atomically**. Traditional XA/2PC (Ch. 9) is heavyweight across heterogeneous systems, but **restricted internal atomic commit** protocols work efficiently when managed within a single framework — e.g., **Google Cloud Dataflow** and **VoltDB**, with similar features **planned for Apache Kafka** at the time DDIA was published (March 2017; later shipped in Kafka 0.11, June 2017 — *post-publication context*). Overhead is amortized by committing multiple messages per transaction.
 
 ### Idempotence (`Book p. 478 | PDF p. 500`)
 
@@ -229,14 +229,19 @@ def tumbling_window_sum(events: List[Event], size_sec: float) -> Dict[float, flo
 def hopping_window_sum(
     events: List[Event], size_sec: float, hop_sec: float
 ) -> Dict[float, float]:
-    """Overlapping fixed windows implemented via tumbling sub-windows."""
+    """Overlapping fixed windows implemented via tumbling sub-windows.
+    Statically reviewed, not executed (python3 unavailable in this sandbox).
+    """
+    if size_sec <= 0 or hop_sec <= 0 or size_sec % hop_sec != 0:
+        raise ValueError("size_sec and hop_sec must be positive and size_sec a multiple of hop_sec")
     sub = tumbling_window_sum(events, hop_sec)
     result: Dict[float, float] = defaultdict(float)
     num_hops = int(size_sec // hop_sec)
     for sub_start, val in sub.items():
         for i in range(num_hops):
             win_start = sub_start - i * hop_sec
-            result[win_start] += val
+            if win_start >= 0:  # avoid emitting negative pre-epoch windows
+                result[win_start] += val
     return dict(sorted(result.items()))
 
 

@@ -110,4 +110,5 @@ After studying this chapter, you should be able to:
 | References (`[1]–[61]`) | pp. 193–197 | pp. 215–219 |
 | Blank Separator Page | — | p. 220 |
 
-> **Navigation:** Next: [01-Leaders-and-Followers.md](01-Leaders-and-Followers.md)
+> **Navigation:** Previous: [Chapter 4 — Encoding and Evolution](../../01-Part-I-Foundations/Chapter-04/README.md) · Start: [01-Leaders-and-Followers.md](01-Leaders-and-Followers.md) · Next Chapter: [Chapter 6 — Partitioning](../Chapter-06/README.md)
+> **Related:** [Ch 3 — Storage and Retrieval](../../01-Part-I-Foundations/Chapter-03/README.md) (WAL/SSTables) · [Ch 7 — Transactions](../Chapter-07/README.md) (LWW & lost updates) · [Ch 8 — Trouble with Distributed Systems](../Chapter-08/README.md) (clocks/failover) · [Ch 9 — Consistency and Consensus](../Chapter-09/02-Linearizability.md) (why `w+r>n` ≠ linearizability)

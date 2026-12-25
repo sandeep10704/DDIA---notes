@@ -81,3 +81,10 @@ flowchart TD
 - **References Section:** Citations `[1]`–`[49]` (`Book pp. 64–67 | PDF pp. 86–89`).
 - **Other Specialized Models Briefly Noted (`Book p. 64 | PDF p. 86`):** Genome sequence similarity search (GenBank), particle physics data storage (Large Hadron Collider, hundreds of petabytes), and full-text search/information retrieval (revisited in Chapter 3 and Part III).
 - **Attribution Convention:** Every concept from the book is cited as `Book p. X | PDF p. Y`. Supplemental code or notes beyond the text are explicitly labeled **"Additional implementation example — not in book"** or **"Additional context — not in book"**.
+
+---
+
+## Navigation & Cross-Chapter Links
+
+- **Previous:** [Chapter 1 — Reliable, Scalable, and Maintainable Applications](../Chapter-01/README.md) · **Next:** [Chapter 3 — Storage and Retrieval](../Chapter-03/README.md)
+- **Related:** [Ch 7 — Transactions](../../02-Part-II-Distributed-Data/Chapter-07/README.md) (multi-object/join consistency) · [Ch 10 — Batch Processing](../../03-Part-III-Derived-Data/Chapter-10/README.md) (MapReduce querying) · [Ch 11 — Stream Processing](../../03-Part-III-Derived-Data/Chapter-11/README.md) (derived graph/view projections) · [Ch 12 — Future of Data Systems](../../03-Part-III-Derived-Data/Chapter-12/README.md) (unbundling)

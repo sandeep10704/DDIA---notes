@@ -16,8 +16,8 @@
 | Ch 1 | Reliable, Scalable, and Maintainable Applications | 3–26 | 25–48 | 24 |
 | Ch 2 | Data Models and Query Languages | 27–68 | 49–90 | 42 |
 | Ch 3 | Storage and Retrieval | 69–110 | 91–132 | 42 |
-| Ch 4 | Encoding and Evolution | 111–146 | 133–168 | 36 |
-| Part II | Distributed Data (Intro) | 147–150 | 169–172 | 4 |
+| Ch 4 | Encoding and Evolution | 111–144 | 133–166 | 34 |
+| Part II | Distributed Data (Intro) | 145–150 | 167–172 | 6 |
 | Ch 5 | Replication | 151–198 | 173–220 | 48 |
 | Ch 6 | Partitioning | 199–220 | 221–242 | 22 |
 | Ch 7 | Transactions | 221–272 | 243–294 | 52 |

@@ -80,3 +80,10 @@ flowchart TD
 ## Core Takeaway
 
 > *"A stream processor is in some sense a batch processor that never ends, and a log-based message broker is the streaming equivalent of a filesystem."* (paraphrased summary of `Book pp. 479–480 | PDF pp. 501–502`)
+
+---
+
+## Navigation & Cross-Chapter Links
+
+- **Previous:** [Chapter 10 — Batch Processing](../Chapter-10/README.md) · **Next:** [Chapter 12 — The Future of Data Systems](../Chapter-12/README.md)
+- **Related:** [Ch 4 — Message Brokers & Avro](../../01-Part-I-Foundations/Chapter-04/02-Modes-of-Dataflow.md) · [Ch 5 — Replication Logs](../../02-Part-II-Distributed-Data/Chapter-05/01-Leaders-and-Followers.md) · [Ch 8 — Clocks & Fencing Tokens](../../02-Part-II-Distributed-Data/Chapter-08/03-Unreliable-Clocks.md) · [Ch 9 — Total Order Broadcast](../../02-Part-II-Distributed-Data/Chapter-09/03-Ordering-Guarantees.md)

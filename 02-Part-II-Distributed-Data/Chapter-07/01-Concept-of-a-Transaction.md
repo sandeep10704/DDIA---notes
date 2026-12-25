@@ -99,7 +99,7 @@ Historically systems progressed from archive tapes to disks/SSDs to replication,
 | SSD `fsync` violations & firmware bugs | Sudden power cuts corrupt data despite reported durability syncs |
 | Filesystem / storage-engine bugs | Crash recovery corrupts on-disk files |
 | Silent corruption | Corrupted bytes silently propagate into replicas and backups |
-| SSD wear & unpowered retention | Studies found 30–80% of SSDs develop at least one bad block within 4 years; unpowered SSDs can lose data within weeks depending on temperature |
+| SSD wear & unpowered retention | One study found 30–80% of SSDs develop at least one bad block within 4 years; unpowered SSDs can lose data within weeks depending on temperature |
 
 **Practical rule:** Treat disk writes, replication, and backups as **layered risk-reduction mechanisms**, not absolute guarantees (`Book p. 227 | PDF p. 249`).
 
@@ -217,23 +217,35 @@ flowchart TD
 > **Additional implementation example — not in book:** Illustrative PostgreSQL SQL + Python pseudocode showing explicit transaction grouping with an idempotency key and retry classification for transient serialization/deadlock errors (`40001` / `40P01`).
 
 ```sql
--- Multi-object atomic transfer with an idempotency record
+-- Multi-object atomic transfer with idempotency, balance safety & deadlock prevention
+-- Tested conceptually on SQLite (see PATCH-REPORT.md); Postgres syntax shown with ROW_COUNT/FOR UPDATE.
 BEGIN;
 
-INSERT INTO transfer_requests (idempotency_key, from_acct, to_acct, amount)
-VALUES ('req-9871-abcd', 101, 202, 100.00);  -- fails with 23505 (unique_violation) if already applied
+INSERT INTO transfer_requests (idempotency_key, from_acct, to_acct, amount_cents, status)
+VALUES ('req-9871-abcd', 101, 202, 10000, 'PENDING');
+-- If unique violation (23505): ROLLBACK and SELECT/return prior committed outcome.
 
-UPDATE accounts SET balance = balance - 100.00 WHERE id = 101 AND balance >= 100.00;
-UPDATE accounts SET balance = balance + 100.00 WHERE id = 202;
+-- Lock both account rows in deterministic ascending ID order to prevent deadlocks
+SELECT id, balance_cents FROM accounts WHERE id IN (101, 202) ORDER BY id FOR UPDATE;
 
+-- Debit ONLY if sender exists AND has sufficient balance; REQUIRE ROW_COUNT = 1, else ROLLBACK!
+UPDATE accounts SET balance_cents = balance_cents - 10000
+WHERE id = 101 AND balance_cents >= 10000;
+
+-- Credit ONLY after confirming debit affected exactly 1 row; REQUIRE ROW_COUNT = 1, else ROLLBACK!
+UPDATE accounts SET balance_cents = balance_cents + 10000
+WHERE id = 202;
+
+UPDATE transfer_requests SET status = 'COMMITTED' WHERE idempotency_key = 'req-9871-abcd';
 COMMIT;
 ```
 
 ```python
-# Retry loop distinguishing transient vs. permanent errors
+# Statically reviewed, not executed (python3 unavailable in this sandbox)
+# Retry loop distinguishing transient vs. permanent vs. already-applied idempotency conflicts
 TRANSIENT_SQLSTATES = {"40001", "40P01"}  # serialization_failure, deadlock_detected
 
-def execute_with_retry(run_tx, max_attempts=5):
+def execute_with_retry(run_tx, lookup_idempotency, idempotency_key, max_attempts=5):
     for attempt in range(max_attempts):
         try:
             return run_tx()
@@ -241,7 +253,10 @@ def execute_with_retry(run_tx, max_attempts=5):
             if err.sqlstate in TRANSIENT_SQLSTATES and attempt < max_attempts - 1:
                 sleep(exponential_backoff_with_jitter(attempt))
                 continue
-            # Do NOT blindly retry permanent errors (e.g., 23505 constraint violation)
+            if err.sqlstate == "23505" and err.constraint == "transfer_requests_pkey":
+                # Already committed on a previous attempt whose ack was lost
+                return lookup_idempotency(idempotency_key)
+            # Do NOT blindly retry permanent errors (e.g., other constraint violations)
             raise
 ```
 

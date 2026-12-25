@@ -71,7 +71,7 @@
 ### Fault Tolerance Mechanisms (`Book pp. 476–479`)
 - **Microbatching (Spark Streaming):** ~1s blocks, implicit tumbling window, internal only.
 - **Checkpointing (Flink):** barrier-triggered rolling snapshots, decouples window size, internal only.
-- **Atomic commit:** Dataflow, VoltDB, Kafka tx — batches multiple messages per tx.
+- **Atomic commit:** Dataflow, VoltDB *(Kafka tx planned as of Mar 2017 per `Book p. 478 | PDF p. 500`; shipped in Kafka 0.11 Jun 2017)* — batches multiple messages per tx.
 - **Idempotence + metadata:** store offset with value in external DB; needs deterministic replay, strict ordering, single writer + **fencing token** (`Book p. 301`).
 - **State rebuild:** remote DB vs. local + replicated snapshot/compacted changelog vs. replay from input.
 

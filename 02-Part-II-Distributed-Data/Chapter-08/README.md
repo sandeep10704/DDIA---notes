@@ -78,4 +78,4 @@ Throughout these notes:
 
 ---
 
-*Previous:* Chapter 7 — Transactions | *Next:* Chapter 9 — Consistency and Consensus
+*Previous:* [Chapter 7 — Transactions](../Chapter-07/README.md) | *Next:* [Chapter 9 — Consistency and Consensus](../Chapter-09/README.md) | *Related:* [Ch 4 — RPC timeouts](../../01-Part-I-Foundations/Chapter-04/02-Modes-of-Dataflow.md) · [Ch 5 — Failover & LWW](../Chapter-05/README.md) · [Ch 9 — ZooKeeper `sync()` caveat](../Chapter-09/02-Linearizability.md)

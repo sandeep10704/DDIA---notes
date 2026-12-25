@@ -55,7 +55,7 @@
 | **Speed of response to node changes** | Fast | Moderate | Slow |
 | **Risk of surprises / I/O storms** | **High** | Low | Very low |
 | **Risk of cascading failure** | **High** (slow node mistaken for dead!) | Low (human gates execution) | Very low |
-| **Typical systems** | HBase, Cassandra (defaults vary) | Couchbase, Riak, Voldemort | Early/static sharded RDBMS setups |
+| **Typical systems** | HBase *(region splits/balancing)* | Couchbase, Riak, Voldemort *(Cassandra uses fixed partitions per node; operational add/remove still needs careful ops — Book pp. 213–214 \| PDF pp. 235–236)* | Early/static sharded RDBMS setups |
 
 ---
 
@@ -84,11 +84,12 @@ flowchart TD
     HK --> Q2
     HY --> Q2
     Q2 -->|"Yes"| FIX["Fixed Partitions (Simple, caps max nodes)"]
-    Q2 -->|"No, starts small & grows huge"| DYN["Dynamic (with pre-splitting) OR Proportional to Nodes"]
+    Q2 -->|"No, range-partitioned & grows huge"| DYN["Dynamic (with pre-splitting)"]
+    Q2 -->|"No, hash-partitioned & grows huge"| PROP["Proportional to Nodes (fixed per node)"]
 
     FIX --> Q3{"Secondary index workload?"}
     DYN --> Q3
-    PROP["Proportional to Nodes"] --> Q3
+    PROP --> Q3
     Q3 -->|"Write-heavy or partition-scoped queries"| LOC["Local (Document-Partitioned) Index"]
     Q3 -->|"Read-heavy global attribute lookups"| GLO["Global (Term-Partitioned) Index (expect async lag)"]
 ```

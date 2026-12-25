@@ -98,39 +98,63 @@ Each segment keeps its **own** in-memory hash table (key -> offset). To look up 
 > *The following minimal Python implementation illustrates segment rotation, tombstones, compaction, and in-memory hash offsets. It omits disk snapshots, checksums, and thread locking for clarity.*
 
 ```python
-import json, os, struct
+# Statically reviewed, not executed (python3 unavailable in this sandbox)
+import os, struct
 
-TOMBSTONE = b"\x00__TOMBSTONE__\x00"
+FLAG_VALUE = 0
+FLAG_TOMBSTONE = 1
 
 class SimpleBitcaskSegment:
     def __init__(self, path: str):
         self.path = path
         self.index: dict[bytes, int] = {}
-        self.offset = 0
         self.fh = open(path, "ab+")
+        self.offset = os.path.getsize(path)
+        if self.offset > 0:
+            self._rebuild_index()
 
-    def put(self, key: bytes, value: bytes) -> None:
-        # Format: [4B key_len][4B val_len][key][value]
-        header = struct.pack(">II", len(key), len(value))
+    def _rebuild_index(self) -> None:
+        self.fh.seek(0)
+        pos = 0
+        while True:
+            # Format: [1B flag][4B key_len][4B val_len][key][value]
+            hdr = self.fh.read(9)
+            if not hdr:
+                break
+            flag, klen, vlen = struct.unpack(">BII", hdr)
+            key = self.fh.read(klen)
+            self.fh.read(vlen)
+            # Keep tombstone offset in index so compaction sees deletions
+            self.index[key] = pos
+            pos += 9 + klen + vlen
+        self.offset = pos
+
+    def _write_record(self, flag: int, key: bytes, value: bytes) -> None:
+        header = struct.pack(">BII", flag, len(key), len(value))
         pos = self.offset
         self.fh.write(header + key + value)
         self.fh.flush()
         self.offset += len(header) + len(key) + len(value)
         self.index[key] = pos
 
+    def put(self, key: bytes, value: bytes) -> None:
+        self._write_record(FLAG_VALUE, key, value)
+
     def delete(self, key: bytes) -> None:
-        self.put(key, TOMBSTONE)
-        self.index.pop(key, None)
+        # Preserve tombstone offset in index so compact() deletes older values
+        self._write_record(FLAG_TOMBSTONE, key, b"")
 
     def get(self, key: bytes) -> bytes | None:
         pos = self.index.get(key)
         if pos is None:
             return None
         self.fh.seek(pos)
-        klen, vlen = struct.unpack(">II", self.fh.read(8))
+        flag, klen, vlen = struct.unpack(">BII", self.fh.read(9))
         self.fh.read(klen)  # skip key bytes
-        val = self.fh.read(vlen)
-        return None if val == TOMBSTONE else val
+        return None if flag == FLAG_TOMBSTONE else self.fh.read(vlen)
+
+    def close(self) -> None:
+        self.fh.close()
 
     @staticmethod
     def compact(old_segments: list["SimpleBitcaskSegment"], out_path: str) -> "SimpleBitcaskSegment":

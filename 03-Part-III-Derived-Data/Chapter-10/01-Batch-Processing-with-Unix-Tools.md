@@ -87,8 +87,8 @@ Example output:
    4189 /favicon.ico
    3631 /2013/05/24/improving-security-of-ssh-private-keys.html
    2124 /2012/12/05/schema-evolution-in-avro-protocol-buffers-thrift.html
-   1351 /
-   1320 /feed/
+   1369 /
+    915 /css/typography.css
 ```
 
 Why this matters:

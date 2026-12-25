@@ -83,5 +83,6 @@ flowchart TD
 ## Navigation
 
 - **Up:** [Master Index](../../INDEX.md)
-- **Next Chapter:** Chapter 2 — Data Models and Query Languages (`Book pp. 27–68 | PDF pp. 49–90`)
+- **Next Chapter:** [Chapter 2 — Data Models and Query Languages](../Chapter-02/README.md) (`Book pp. 27–68 | PDF pp. 49–90`)
+- **Related Chapters:** [Ch 3 — Storage and Retrieval](../Chapter-03/README.md) · [Ch 4 — Encoding and Evolution](../Chapter-04/README.md) · [Ch 5 — Replication](../../02-Part-II-Distributed-Data/Chapter-05/README.md) (HW fault tolerance) · [Ch 6 — Partitioning](../../02-Part-II-Distributed-Data/Chapter-06/README.md) (scalability) · [Ch 8 — Trouble with Distributed Systems](../../02-Part-II-Distributed-Data/Chapter-08/README.md) (partial failures/leap seconds) · [Ch 11 — Stream Processing](../../03-Part-III-Derived-Data/Chapter-11/README.md) (CDC/derived loops) · [Ch 12 — Future of Data Systems](../../03-Part-III-Derived-Data/Chapter-12/README.md) (write/read boundary)
 - **Start Reading:** [01-Thinking-About-Data-Systems.md](01-Thinking-About-Data-Systems.md)

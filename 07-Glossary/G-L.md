@@ -115,7 +115,7 @@ Combining records that share a common relationship or key—most often following
 ### Kappa Architecture
 `[Added term — not in book glossary]`
 
-A simplification of Lambda Architecture that removes the separate batch-processing layer and routes both real-time serving and historical reprocessing through a single stream-processing framework reading from a retained, replayable append-only event log (reprocessing old events with a new job instance to rebuild views).
+A simplification of Lambda Architecture that removes the separate batch-processing layer and routes both real-time serving and historical reprocessing through a single stream-processing framework reading from a retained, replayable append-only event log (reprocessing old events with a new job instance to rebuild views). *(Note: DDIA describes this unified batch-and-stream approach on `Book p. 498 | PDF p. 520` without using the label "Kappa Architecture".)*
 
 - **See notes:** [Ch 12 — Data Integration](../03-Part-III-Derived-Data/Chapter-12/01-Data-Integration.md)
 - **Related:** [Lambda Architecture](#lambda-architecture), [stream process](S-Z.md#stream-process), [event sourcing](A-F.md#event-sourcing)

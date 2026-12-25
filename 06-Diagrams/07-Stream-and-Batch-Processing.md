@@ -67,7 +67,8 @@ flowchart TB
 ### Step-by-Step Explanation
 1. **Reduce-side sort-merge join:** Both datasets are mapped by `user_id` with a table tag (`tag=0` for user profile, `tag=1` for activity). **Secondary sort** orders records by `(user_id, tag)` so the reducer always sees the user record first, buffers just that single record, and streams all matching activity events.
 2. **Map-side broadcast hash join:** When one dataset is small enough to fit in each mapper's RAM, load it completely into an in-memory hash table and stream the giant dataset directly past it—eliminating the expensive network shuffle and reducer phase entirely.
-3. **Partitioned hash join:** When both inputs are already partitioned and sorted identically on the join key, each mapper simply merges matching partitions locally without any shuffle.
+3. **Partitioned (bucketed) hash join:** When both inputs are already partitioned identically on the join key (same hash function and bucket count — **no sorting required**), each mapper loads one input's bucket into an in-memory hash table and probes it with the matching bucket from the other input, avoiding a network shuffle.
+4. **Map-side merge join:** When both inputs are already partitioned identically **and sorted** by the join key, each mapper streams both buckets in lockstep using minimal buffer memory.
 
 **Key Takeaway:** Reduce-side joins handle arbitrary unpartitioned data at the cost of a full shuffle; map-side joins skip the shuffle whenever size or pre-partitioning allows.
 - Chapter link: [Chapter 10 — MapReduce and Distributed Filesystems](../03-Part-III-Derived-Data/Chapter-10/02-MapReduce-and-Distributed-Filesystems.md)
@@ -269,7 +270,7 @@ flowchart LR
 
 ### Step-by-Step Explanation
 1. Stream processors cannot wait for an unbounded stream to "finish" before writing durable output.
-2. Flink implements **Chandy-Lamport distributed snapshotting**: periodically injecting special **checkpoint barriers** (`BARRIER n`) into every input stream.
+2. Flink implements barrier-based distributed snapshotting (*known externally as the **Chandy-Lamport** algorithm — DDIA describes the barrier mechanism without naming it explicitly*): periodically injecting special **checkpoint barriers** (`BARRIER n`) into every input stream.
 3. When an operator receives `BARRIER n` on all inputs, it snapshots its local operator state asynchronously to durable storage and forwards the barrier downstream—creating a consistent global cut without halting the pipeline.
 4. On crash, all operators roll back to the latest completed checkpoint `n` and replay input streams from offset `n`, achieving **effectively-once** semantics.
 

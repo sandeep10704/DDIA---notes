@@ -84,3 +84,10 @@ flowchart TD
 | Figure 10-3 | Reduce-side sort-merge join on `user_id` with secondary sort placing profile records before events | Book p. 405 \| PDF p. 427 |
 
 > **References note:** Chapter 10 cites 81 references (**Book pp. 431–436 | PDF pp. 453–458**), notably Dean & Ghemawat's original MapReduce paper (2004), DeWitt & Stonebraker's critique (2008), McIlroy et al.'s Unix pipe principles (1978), Borg/Verma et al. on cluster preemption, Spark RDDs, Tez, Flink, Dryad, Pregel, FlumeJava, and McSherry et al.'s COST paper.
+
+---
+
+## Navigation & Cross-Chapter Links
+
+- **Previous:** [Chapter 9 — Consistency and Consensus](../../02-Part-II-Distributed-Data/Chapter-09/README.md) · **Next:** [Chapter 11 — Stream Processing](../Chapter-11/README.md)
+- **Related:** [Ch 2 — MapReduce Querying](../../01-Part-I-Foundations/Chapter-02/02-Query-Languages-for-Data.md) · [Ch 3 — OLAP & Columnar Storage](../../01-Part-I-Foundations/Chapter-03/03-Column-Oriented-Storage.md) · [Ch 4 — Avro & Encoding](../../01-Part-I-Foundations/Chapter-04/01-Formats-for-Encoding-Data.md) · [Ch 12 — Data Integration](../Chapter-12/01-Data-Integration.md)

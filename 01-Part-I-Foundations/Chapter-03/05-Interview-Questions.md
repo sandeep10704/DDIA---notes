@@ -131,9 +131,10 @@ Most engineers assume it's *"avoiding disk reads."* Kleppmann emphasizes that di
 In an LSM-tree, foreground writes (WAL + memtable flush) and background compaction **compete for the same finite disk I/O bandwidth** (Book p. 85 | PDF p. 107). A large compaction can stall or slow ongoing queries, causing sharp **tail latency spikes** at high percentiles even when average latency looks great.  
 **Failure mode:** Because SSTable engines typically **do not throttle incoming writes**, if write volume persistently exceeds the remaining bandwidth left for compaction, unmerged SSTables accumulate indefinitely — eventually **exhausting disk space** and severely degrading read latency because reads must inspect ever more segments (Book p. 85 | PDF p. 107). Explicit monitoring of compaction lag is essential.
 
-### Q24. Why is a B-tree easier to use than an LSM-tree for strong transactional isolation (e.g., serializable range locks)?
+### Q24. Trace what happens if a transaction needs a serializable range lock on `user_id BETWEEN 100 AND 200` in a B-tree versus an LSM-tree with a memtable and 4 SSTables.
 **Answer:**  
-In a **B-tree**, **each key exists in exactly one place** in the index (Book p. 85 | PDF p. 107). In an **LSM-tree**, the same key may simultaneously exist in the memtable and across multiple SSTable segments at different compaction stages. Because of single-location keys, B-tree engines can attach **range locks directly to the tree structure** cleanly, simplifying strong transactional semantics (covered in Chapter 7).
+- **In a B-tree**, each key exists in **exactly one location** (`Book p. 85 | PDF p. 107`). The engine traverses to the leaf page(s) covering `[100, 200]` and attaches an **index-range lock** (Ch 7) directly to those pages/keys. Any concurrent insert of `user_id = 150` must visit that exact same leaf page and immediately encounters the lock—preventing phantoms cleanly.
+- **In an LSM-tree**, keys in `[100, 200]` can be scattered across the **memtable and all 4 SSTables** (including older overwritten versions and tombstones), while a brand-new insert `150` lands purely in the memtable without touching existing SSTables. Enforcing a range lock therefore cannot attach to a single page; the engine must maintain a separate logical predicate/range-lock structure (or coordinate with MVCC/SSI tracking) decoupled from physical segment layout.
 
 ### Q25. How do Copy-on-Write (CoW) B-trees (like LMDB) eliminate the WAL and help concurrency?
 **Answer:**  
@@ -208,7 +209,7 @@ If an in-memory database relies on OS swapping when data exceeds RAM, the OS evi
   - **Bitcask (Hash Index):** Strong fit! 32 GB key map fits in RAM, `O(1)` lookup + ≤1 disk seek for the 2 KB value (zero if hot in OS cache), sequential append handles high overwrite rate, zero range query penalty because none are needed. Use hash map snapshots for fast crash recovery and background compaction for superseded session blobs.
   - **LSM-tree:** Also viable if keys ever outgrow RAM later, *but* reads may check multiple SSTables and compaction spikes threaten the strict `< 2 ms` p99.
   - **In-Memory DB (e.g., Redis):** Fastest (zero disk encoding/decoding), *but* storing 1 TB of values in RAM costs vastly more than Bitcask's 32 GB RAM + SSD (unless anti-caching or eviction/TTL fits the budget).
-- **Verdict:** **Bitcask** offers the best latency-to-cost ratio *provided* the key count stays bounded inside RAM and range queries will never be required; otherwise, shard an **LSM-tree** or **B-tree** with ample cache.
+- **Verdict:** **Bitcask** offers the best latency-to-cost ratio *provided* the key count stays bounded inside RAM and range queries will never be required; otherwise, shard an **LSM-tree** or **B-tree** with ample cache. *(Operational caveat: also budget extra RAM for **hash-map snapshots and compaction spikes**, and plan **replication/sharding** once 1 TB+ of session blobs outgrows a single node's disk, IOPS, or high-availability target.)*
 
 ### Q35. A ride-hailing app wants to find all available drivers within a 2 km bounding box of a rider's `(lat, lng)` AND support fuzzy search on destination street names. Which indexing structures do you combine?
 **Detailed Reasoning:**

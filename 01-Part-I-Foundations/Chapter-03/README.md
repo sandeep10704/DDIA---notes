@@ -77,8 +77,9 @@ flowchart TD
 - **Chapter 1** (Book pp. 3–26): Tail latency percentiles explain why LSM compaction stalls hurt p99 response times (referenced on Book p. 85 | PDF p. 107).
 - **Chapter 2** (Book pp. 27–68): Foreign keys and relational/document models motivate secondary indexes and wide-row/document storage (Book pp. 85, 96 | PDF pp. 107, 118).
 - **Chapter 4** (Book pp. 111–146): Binary encoding efficiency underpins compact on-disk segments and columnar compression.
-- **Chapter 7** (Book pp. 221–272): Copy-on-write B-trees connect to snapshot isolation, and B-tree single-location keys simplify range locks for serializability (Book pp. 82, 85 | PDF pp. 104, 107).
-- **Chapter 10** (Book pp. 389–438): Contrasts interactive OLTP with periodic batch processing and ETL pipelines (Book p. 90 | PDF p. 112).
+- **Chapter 7** ([Transactions](../../02-Part-II-Distributed-Data/Chapter-07/README.md), Book pp. 221–272): Copy-on-write B-trees connect to snapshot isolation, and B-tree single-location keys simplify range locks for serializability (Book pp. 82, 85 | PDF pp. 104, 107).
+- **Chapter 10** ([Batch Processing](../../03-Part-III-Derived-Data/Chapter-10/README.md), Book pp. 389–438): Contrasts interactive OLTP with periodic batch processing and ETL pipelines (Book p. 90 | PDF p. 112).
+- **Also related:** **Previous:** [Chapter 2 — Data Models and Query Languages](../Chapter-02/README.md) · **Next:** [Chapter 4 — Encoding and Evolution](../Chapter-04/README.md) · [Ch 5 — Replication](../../02-Part-II-Distributed-Data/Chapter-05/README.md) (WAL/SSTable log shipping) · [Ch 6 — Partitioning](../../02-Part-II-Distributed-Data/Chapter-06/README.md) (key-range partitions & secondary indexes)
 
 ---
 

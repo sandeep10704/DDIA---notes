@@ -290,6 +290,8 @@ name(lucy, 'Lucy').
 born_in(lucy, idaho).
 ```
 
+*(Note: Example 2-10 shows only the **US hierarchy subset** (`Book p. 61 | PDF p. 83`). To execute Example 2-11 standalone, you must also add Lucy's `lives_in(lucy, london)` fact and the UK/European `within(...)` facts.)*
+
 ### Composable Rules & Recursion (Example 2-11, `Book p. 61 | PDF p. 83`)
 
 Words starting with an **uppercase letter** are variables. Read `:-` as *"if all predicates on the right match, the left predicate is derived."*

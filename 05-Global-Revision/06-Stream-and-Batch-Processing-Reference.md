@@ -1,6 +1,6 @@
 # 06 — Stream and Batch Processing Reference
 
-> **Primary Sources:** [Chapter 10](../03-Part-III-Derived-Data/Chapter-10/README.md) (`Book pp. 389–438 | PDF pp. 411–460`), [Chapter 11](../03-Part-III-Derived-Data/Chapter-11/README.md) (`Book pp. 439–488 | PDF pp. 461–510`), and [Chapter 12.1–12.2](../03-Part-III-Derived-Data/Chapter-12/01-Data-Integration.md) (`Book pp. 489–515 | PDF pp. 511–537`).
+> **Primary Sources:** [Chapter 10](../03-Part-III-Derived-Data/Chapter-10/README.md) (`Book pp. 389–438 | PDF pp. 411–460`), [Chapter 11](../03-Part-III-Derived-Data/Chapter-11/README.md) (`Book pp. 439–488 | PDF pp. 461–510`), and [Chapter 12](../03-Part-III-Derived-Data/Chapter-12/README.md) (`12.1–12.4`; `Book pp. 489–543 | PDF pp. 511–565`).
 
 ---
 
@@ -123,14 +123,14 @@ $$\text{state}(t) = \int_0^t \text{events}(\tau)\,d\tau \qquad \text{and} \qquad
 ### 5.4 Stream Fault Tolerance (`Book pp. 476–479 | PDF pp. 498–501`)
 - **Microbatching (Spark Streaming):** ~1 s batches; implicit tumbling window; *internal only*.
 - **Checkpointing (Flink):** Barrier-triggered rolling state snapshots; decouples window size from checkpoint interval; *internal only*.
-- **Atomic commit (Dataflow, VoltDB, Kafka tx):** Groups input offsets + output writes + state in one tx.
+- **Atomic commit (Dataflow, VoltDB; *planned for Kafka as of March 2017, shipped in Kafka 0.11 June 2017*):** Groups input offsets + output writes + state in one tx (`Book p. 478 | PDF p. 500`).
 - **Idempotence + offset metadata (external sinks):** Store consumer offset alongside the written value; requires (1) deterministic replay, (2) strict ordering, (3) single writer + **fencing token** (`Book p. 301 | PDF p. 323`). *Rollback cannot undo external side effects like emails!*
 
 ---
 
 ## 6. Lambda vs. Kappa & Unbundling Databases (`Book pp. 497–515 | PDF pp. 519–537`)
 
-| Dimension | Lambda Architecture (Nathan Marz) | Unified / Kappa Context (Kreps / Beam / Flink) |
+| Dimension | Lambda Architecture (Nathan Marz) | Unified / Kappa Context *(DDIA omits the name "Kappa"; `Book p. 498 \| PDF p. 520`)* |
 | :--- | :--- | :--- |
 | **Pipelines** | **2 parallel stacks:** Batch (exact, slow) + Speed (approx, fast) | **1 unified stream engine** (replays history + live events) |
 | **Logic & ops cost** | Duplicate business logic; double ops & debugging tax | Single codebase; upgrade by running `v2` alongside `v1` and cutting over |
@@ -139,3 +139,10 @@ $$\text{state}(t) = \int_0^t \text{events}(\tau)\,d\tau \qquad \text{and} \qquad
 
 - **Unbundling databases (`Book pp. 499–504 | PDF pp. 521–526`):** Compose storage, indexing, and stream processors like Unix pipes over ordered logs (**write-focused** unbundling vs. **read-focused** federated polystores). Delivers fault containment and team autonomy — **for breadth, not depth** (if one DB suffices, keep it!).
 - **Database inside-out & end-to-end write path (`Book pp. 504–515 | PDF pp. 526–537`):** App code becomes a deterministic derivation function outside the DB; eager **write path** meets lazy **read path** at derived views (Fig. 12-1), extends to offline-capable clients via SSE/WebSockets + offsets, and can even model **reads as events** for multi-partition joins and causal provenance.
+
+---
+
+## 7. End-to-End Correctness, Auditing & Ethics (`Book pp. 515–543 | PDF pp. 537–565`)
+
+- **Correctness (`12.3`, [03-Aiming-for-Correctness.md](../03-Part-III-Derived-Data/Chapter-12/03-Aiming-for-Correctness.md)):** Apply the **end-to-end argument** — TCP dedup and 2PC cannot stop client retries; enforce client-generated `request_id` with `UNIQUE` constraints inside the write. Partitioned logs enable per-key uniqueness and deterministic multi-partition transfers without 2PC. Separate **integrity** from **timeliness** and verify continuously via scrubbing, backup tests, deterministic replay, and auditable append-only logs (Merkle trees / HSM signing).
+- **Immutability vs. Privacy & Hard Deletion (`12.4`, [04-Doing-the-Right-Thing.md](../03-Part-III-Derived-Data/Chapter-12/04-Doing-the-Right-Thing.md)):** Immutable logs conflict with **right-to-be-forgotten / data purging** requirements (1995 EU Directive; post-2017 GDPR context). Mitigations include **data minimization** (don't log what you shouldn't keep), **crypto-shredding** (encrypt personal fields per user key and destroy the key), and selective rewriting/compaction policies—paired with bias/proxy testing and human appeal paths for predictive analytics pipelines.

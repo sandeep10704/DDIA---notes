@@ -76,7 +76,7 @@
 **Answer:** Pure functions rely only on their input arguments, perform zero extra database queries, and trigger no side effects (`Book p. 48 | PDF p. 70`). Purity allows the database engine to run them on any machine, execute them in arbitrary order, and safely retry failed workers without causing duplicate mutations or inconsistent output.
 
 ### 19. What is the MongoDB aggregation pipeline, and why did it get added alongside MapReduce?
-**Answer:** Introduced in MongoDB 2.2, the aggregation pipeline uses declarative JSON stages (like `$match` and `$group`) to filter and aggregate documents (`Book p. 49 | PDF p. 71`). Raw MapReduce forced users to coordinate two opaque JavaScript functions, hurting usability and blocking optimizer improvements. Kleppmann notes this effectively *"reinvented SQL, albeit in disguise."*
+**Answer:** Introduced in MongoDB 2.2, the aggregation pipeline uses declarative JSON stages (like `$match` and `$group`) to filter and aggregate documents (`Book p. 48 | PDF p. 70`). Raw MapReduce forced users to coordinate two opaque JavaScript functions, hurting usability and blocking optimizer improvements. Kleppmann notes this effectively *"reinvented SQL, albeit in disguise."*
 
 ### 20. Is the triple-store model tied to the semantic web? Explain RDF's URI design.
 **Answer:** No—Datomic, for example, is a triple-store (technically 5-tuples with versioning metadata) completely independent of the semantic web (`Book p. 57 | PDF p. 79`). RDF uses **URIs** (often looking like URLs, though they need not resolve on the web) purely as globally unique namespaces so datasets created by separate organizations can be merged without predicate name collisions (`Book p. 58 | PDF p. 80`).
@@ -108,12 +108,8 @@
 - **Property graphs (Cypher):** First-class key-value maps on vertices *and* edges avoid creating extra triples for every attribute, making modeling intuitive and concise for operational apps (social networks, fraud detection, routing).
 - **Triple-stores (SPARQL):** Uniform `(subject, predicate, object)` model simplifies query syntax (matching properties and edges identically) and pairs naturally with **URI namespaces** for federating/merging graphs across organizations, plus metadata extensions like Datomic's 5-tuples (entity, attribute, value, transaction, added/retracted).
 
-### 27. List all four architectural differences between modern graph databases and 1970s CODASYL databases.
-**Answer:** (`Book p. 60 | PDF p. 82`)
-1. **No schema restriction on adjacency:** Any vertex can link to any other vertex; CODASYL strictly constrained parent-child record types.
-2. **Direct random entry:** Graph DBs jump straight to any vertex via unique ID or index; CODASYL required navigating from a root via access paths.
-3. **Unordered collections:** Graph edges/vertices are unordered (sorted only at query time); CODASYL children were ordered sets requiring app-managed insertion positions.
-4. **Declarative query support:** Graph DBs offer Cypher/SPARQL/Datalog alongside imperative APIs; CODASYL was strictly imperative and brittle.
+### 27. You inherit a legacy CODASYL-like hierarchical schema with fixed parent-child access paths and ordered sibling lists. What breaks when product asks for an ad-hoc reverse lookup, and how does a modern graph DB solve it?
+**Answer:** (`Book p. 60 | PDF p. 82`) In a CODASYL model, reverse or cross-entity lookups fail because (1) adjacency is restricted to pre-declared parent-child types, (2) entry requires walking down from a root access path instead of jumping straight to a vertex by ID/index, (3) child sets are ordered, forcing fragile manual insertion maintenance, and (4) queries are imperative code rewritten for every new question. A modern **graph database** lets any vertex connect to any other, indexes vertices for direct random entry, treats adjacency as unordered sets (sorted only at query time), and answers ad-hoc reversals declaratively via Cypher, SPARQL, or Datalog.
 
 ### 28. Explain how Datalog's fixed-point evaluation computes `within_recursive(idaho, 'North America')` in Example 2-11 / Figure 2-6.
 **Answer:** (`Book pp. 61–62 | PDF pp. 83–84`)
@@ -122,8 +118,8 @@
 3. **Rule 2, pass 2:** Joins `within(idaho, usa)` with newly derived `(usa, 'North America')` → derives `(idaho, 'North America')`.
 4. **Termination:** When a pass yields zero new facts, the fixed point is reached, and Rule 3 (`migrated`) matches `Who = 'Lucy'`.
 
-### 29. Why might an engineer choose Datalog over Cypher or SPARQL despite Datalog being less convenient for one-off queries?
-**Answer:** Datalog treats derived predicates (like `within_recursive/2` and `migrated/3`) as **small, composable, reusable building blocks** (`Book p. 63 | PDF p. 85`). In large analytical or rule-heavy domains (access-control policies, compliance checks, lineage inference), reusing declarative rules across dozens of queries drastically reduces duplication and bugs compared to repeating long Cypher/SPARQL path patterns.
+### 29. A compliance team runs 15 separate queries that each repeat the same transitive ownership and delegation logic. Why does Datalog simplify refactoring this compared to standalone Cypher or SPARQL queries?
+**Answer:** Datalog treats derived predicates (like `within_recursive/2` and `migrated/3`) as **small, composable, reusable building blocks** (`Book p. 63 | PDF p. 85`). Instead of duplicating long path patterns across all 15 Cypher/SPARQL queries—where one policy change risks inconsistent updates—you define a single recursive rule once (e.g., `can_access(User, Doc)`) and compose higher-level queries directly on top of it, trading slightly more verbose one-off syntax for long-term maintainability and fewer logic bugs.
 
 ### 30. What are the subtle drawbacks of storing deeply nested documents when other entities later need to point directly to an item inside the document?
 **Answer:** In a relational model, every child row (e.g., a specific job `position_id = 458`) has its own independent primary key, making foreign-key references trivial (`Book pp. 31, 39 | PDF pp. 53, 61`). In a document database, you generally **cannot reference a nested sub-object directly**; you must encode a brittle positional/access-path reference like *"user 251's second position element."* If array elements are reordered or deleted, such references break.
@@ -183,6 +179,6 @@
   2. **Optimizer blindness:** Opaque JavaScript `map`/`reduce` functions prevent the engine from pushing filters down to indexes or reordering stages.
   3. **Cognitive load:** Splitting logic across two JS callbacks invites subtle bugs.
 - **Redesign:**
-  1. Replace JavaScript `mapReduce` with the **declarative MongoDB Aggregation Pipeline** (`$match` → `$group` → `$sort`, `Book p. 49 | PDF p. 71`), pushing `$match` to the front so indexes eliminate irrelevant documents immediately.
+  1. Replace JavaScript `mapReduce` with the **declarative MongoDB Aggregation Pipeline** (`$match` → `$group` → `$sort`, `Book p. 48 | PDF p. 70`), pushing `$match` to the front so indexes eliminate irrelevant documents immediately.
   2. For complex cross-entity joins (species metadata, sensor locations), replicate observation events into a **columnar/SQL analytical store** (previewing Ch 3 OLAP & Ch 10 batch processing) so analysts write concise, optimizer-friendly SQL instead of JS callbacks.
   3. Normalize lookup IDs (`species_id`, `region_id`) so species renames don't break historical reports (`Book p. 33 | PDF p. 55`).

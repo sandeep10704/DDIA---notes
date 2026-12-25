@@ -73,7 +73,7 @@ flowchart TD
 2. **Three declarative wins (`Book p. 43 | PDF p. 65`):** Concise · Hides engine internals (free index/layout upgrades) · Parallelizable across cores/nodes.
 3. **IMS vs. CODASYL vs. Docs (`Book pp. 36–38 | PDF pp. 58–60`):** Docs copied IMS only for 1:N nesting; they *avoided* CODASYL's brittle manual access paths.
 4. **Four Graph vs. CODASYL diffs (`Book p. 60 | PDF p. 82`):** No nesting restriction · Direct ID/index lookup · Unordered edges · Declarative queries.
-5. **Quote to remember:** *"Accidentally reinventing SQL, albeit in disguise"* — MongoDB aggregation pipeline (`Book p. 49 | PDF p. 71`).
+5. **Quote to remember:** *"Accidentally reinventing SQL, albeit in disguise"* — MongoDB aggregation pipeline (`Book p. 48 | PDF p. 70`).
 
 ---
 

@@ -153,10 +153,22 @@ def run_2pc_coordinator(txn_id, participants, wal_write):
 
     for p in participants:
         # Must retry indefinitely until acknowledged (cannot give up).
-        while not (p.commit(txn_id) if decision == CoordState.COMMITTED else p.abort(txn_id)):
-            pass
+        # Participant commit(txn_id)/abort(txn_id) MUST be idempotent; on restart,
+        # coordinator replays its WAL to resume unfinished Phase 2 retries.
+        backoff = 0.1
+        while True:
+            try:
+                ok = p.commit(txn_id) if decision == CoordState.COMMITTED else p.abort(txn_id)
+                if ok:
+                    break
+            except (TimeoutError, ConnectionError):
+                pass
+            sleep(min(backoff, 30.0))
+            backoff *= 2
     return decision
 ```
+
+*(Code status: statically reviewed, not executed — `python3` unavailable in this sandbox.)*
 
 ---
 
@@ -253,7 +265,7 @@ Consensus protocols break the chicken-and-egg problem by **not** guaranteeing a 
 - **Two rounds of voting:**
   1. **Round 1 (Leader election):** Elect a leader for the new epoch with votes from a quorum (typically strict majority).
   2. **Round 2 (Proposal voting):** Before deciding any value, the leader **must verify no higher epoch exists** by sending the proposal to a quorum and collecting votes. A node votes `"yes"` **only if it has not already promised to ignore this leader in favor of a higher epoch**.
-- **Why safety holds:** Every two majority quorums **must overlap** in at least one node — guaranteeing at least one voter knows about the highest epoch (or previously decided value).
+- **Why safety holds:** Every two majority quorums **must overlap** in at least one node — guaranteeing at least one voter knows about the highest epoch (or previously decided value). Crucially, in **Paxos/Raft**, after winning a Round-1 quorum promise, the new leader **must adopt and re-propose the previously accepted value from the highest-numbered epoch** returned by that quorum (or enforce Raft's log-completeness check during election) so it can never overwrite an already-decided value.
 
 ```mermaid
 flowchart LR

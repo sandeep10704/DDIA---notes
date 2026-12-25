@@ -85,9 +85,11 @@ flowchart TD
 | Reprocessing immutable datasets | Ch. 10: Batch Processing (`Book pp. 389–438`) |
 | Total order broadcast = consensus | Ch. 9: Ordering Guarantees (`Book pp. 348–350, 366`) |
 | Distributed transactions / 2PC / XA | Ch. 9: Atomic Commit (`Book pp. 354–363`) |
-| Linearizability & read-after-write | Ch. 9 (`Book p. 324`), Ch. 5 (`Book p. 162`) |
-| Fencing tokens, clocks, network timeouts | Ch. 8: The Trouble with Distributed Systems (`Book pp. 273–318`) |
-| Weak isolation, write skew, serial execution | Ch. 7: Transactions (`Book pp. 221–272`) |
-| Partitioning secondary indexes | Ch. 6: Partitioning (`Book pp. 199–220`) |
-| Storage engines & B-trees/LSM/columnar | Ch. 3: Storage and Retrieval (`Book pp. 69–110`) |
-| Twitter celebrity timeline write/read boundary | Ch. 1: Reliable, Scalable, Maintainable (`Book p. 11`) |
+| Linearizability & read-after-write | [Ch. 9](../../02-Part-II-Distributed-Data/Chapter-09/02-Linearizability.md) (`Book p. 324`), [Ch. 5](../../02-Part-II-Distributed-Data/Chapter-05/02-Problems-with-Replication-Lag.md) (`Book p. 162`) |
+| Fencing tokens, clocks, network timeouts | [Ch. 8: The Trouble with Distributed Systems](../../02-Part-II-Distributed-Data/Chapter-08/README.md) (`Book pp. 273–318`) |
+| Weak isolation, write skew, serial execution | [Ch. 7: Transactions](../../02-Part-II-Distributed-Data/Chapter-07/README.md) (`Book pp. 221–272`) |
+| Partitioning secondary indexes | [Ch. 6: Partitioning](../../02-Part-II-Distributed-Data/Chapter-06/README.md) (`Book pp. 199–220`) |
+| Storage engines & B-trees/LSM/columnar | [Ch. 3: Storage and Retrieval](../../01-Part-I-Foundations/Chapter-03/README.md) (`Book pp. 69–110`) |
+| Twitter celebrity timeline write/read boundary | [Ch. 1: Reliable, Scalable, Maintainable](../../01-Part-I-Foundations/Chapter-01/03-Scalability.md) (`Book p. 11`) |
+
+- **Previous:** [Chapter 11 — Stream Processing](../Chapter-11/README.md) · **Global Synthesis:** [05-Global-Revision/01-Complete-Book-Summary.md](../../05-Global-Revision/01-Complete-Book-Summary.md) · **Master Index:** [INDEX.md](../../INDEX.md)

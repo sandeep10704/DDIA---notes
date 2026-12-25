@@ -42,7 +42,7 @@ The huge data movement makes rebalancing prohibitively expensive.
 keys = [f"user_{i}" for i in range(100_000)]
 
 def mod_bucket(k: str, n: int) -> int:
-    # Using deterministic sum-of-bytes stand-in; real systems use MD5/FNV
+    # Using deterministic MD5 hash truncated for reproducible demo output
     import hashlib
     h = int(hashlib.md5(k.encode()).hexdigest()[:8], 16)
     return h % n

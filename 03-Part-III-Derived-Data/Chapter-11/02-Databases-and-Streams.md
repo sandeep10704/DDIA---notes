@@ -209,9 +209,18 @@ class EventSourcedLedger:
         return self._append(account_id, "WITHDRAW", amount_cents, note)
 
     def reverse_event(self, original_seq: int, reason: str) -> AccountEvent:
-        """Compensating event instead of mutating or deleting history."""
+        """Compensating event instead of mutating or deleting history.
+        Statically reviewed, not executed (python3 unavailable in this sandbox).
+        """
+        if not hasattr(self, "_reversed_seqs"):
+            self._reversed_seqs = set()
+        if original_seq in self._reversed_seqs:
+            raise ValueError(f"Event #{original_seq} was already reversed")
         orig = self.events[original_seq]
-        delta = -orig.amount_cents if orig.kind == "DEPOSIT" else orig.amount_cents
+        # WITHDRAW subtracts balance, so its reversal adds +amount_cents.
+        # DEPOSIT adds balance (and a REVERSAL already stores signed delta), so negate it.
+        delta = orig.amount_cents if orig.kind == "WITHDRAW" else -orig.amount_cents
+        self._reversed_seqs.add(original_seq)
         return self._append(orig.account_id, "REVERSAL", delta, f"Reverses #{original_seq}: {reason}")
 
     def _append(self, account_id: str, kind: str, amount_cents: int, note: str) -> AccountEvent:

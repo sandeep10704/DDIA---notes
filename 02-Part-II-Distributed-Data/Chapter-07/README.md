@@ -85,9 +85,9 @@ flowchart LR
 
 ## Cross-Chapter Connections
 
-- **Chapter 3 (Storage and Retrieval)**: Write-ahead logs (WAL) for single-node durability (`Book p. 82 | PDF p. 104`), in-memory storage engines (`Book p. 88 | PDF p. 110`), and OLTP vs OLAP transaction profiles (`Book p. 90 | PDF p. 112`).
-- **Chapter 5 (Replication)**: Replication lag and read-your-writes, async leader failure losing committed writes (`Book p. 156 | PDF p. 178`), conflict handling with siblings (`Book p. 184 | PDF p. 206`), and Last Write Wins (LWW) causing lost updates (`Book p. 186 | PDF p. 208`).
-- **Chapter 6 (Partitioning)**: Consistent hashing (another meaning of "consistent", `Book p. 204 | PDF p. 226`), hot-spot skew vs read skew (`Book p. 205 | PDF p. 227`), and secondary indexes forcing cross-partition coordination (`Book p. 206 | PDF p. 228`).
-- **Chapter 8 (The Trouble with Distributed Systems)**: Partial failures, unreliable networks, clocks, and pauses that invalidate single-node assumptions (`Book pp. 273–320 | PDF pp. 295–342`).
-- **Chapter 9 (Consistency and Consensus)**: Linearizability vs serializability (`Book p. 324 | PDF p. 346`), distributed transactions and Two-Phase Commit (2PC — distinct from 2PL!, `Book p. 354 | PDF p. 376`).
-- **Chapter 12 (The Future of Data Systems)**: Making retries safe via client-generated unique transaction IDs (`Book p. 516 | PDF p. 538`).
+- **[Chapter 3 (Storage and Retrieval)](../../01-Part-I-Foundations/Chapter-03/README.md)**: Write-ahead logs (WAL) for single-node durability (`Book p. 82 | PDF p. 104`), in-memory storage engines (`Book p. 88 | PDF p. 110`), and OLTP vs OLAP transaction profiles (`Book p. 90 | PDF p. 112`).
+- **[Chapter 5 (Replication)](../Chapter-05/README.md)**: Replication lag and read-your-writes, async leader failure losing committed writes (`Book p. 156 | PDF p. 178`), conflict handling with siblings (`Book p. 184 | PDF p. 206`), and Last Write Wins (LWW) causing lost updates (`Book p. 186 | PDF p. 208`).
+- **[Chapter 6 (Partitioning)](../Chapter-06/README.md)**: Consistent hashing (another meaning of "consistent", `Book p. 204 | PDF p. 226`), hot-spot skew vs read skew (`Book p. 205 | PDF p. 227`), and secondary indexes forcing cross-partition coordination (`Book p. 206 | PDF p. 228`).
+- **[Chapter 8 (The Trouble with Distributed Systems)](../Chapter-08/README.md)**: Partial failures, unreliable networks, clocks, and pauses that invalidate single-node assumptions (`Book pp. 273–320 | PDF pp. 295–342`).
+- **[Chapter 9 (Consistency and Consensus)](../Chapter-09/README.md)**: Linearizability vs serializability (`Book p. 324 | PDF p. 346`), distributed transactions and Two-Phase Commit (2PC — distinct from 2PL!, `Book p. 354 | PDF p. 376`), and why transactional outbox beats XA ([04-Distributed-Transactions-and-Consensus.md](../Chapter-09/04-Distributed-Transactions-and-Consensus.md)).
+- **[Chapter 12 (The Future of Data Systems)](../../03-Part-III-Derived-Data/Chapter-12/03-Aiming-for-Correctness.md)**: Making retries safe via client-generated unique transaction IDs (`Book p. 516 | PDF p. 538`).

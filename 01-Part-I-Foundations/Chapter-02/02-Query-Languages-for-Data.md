@@ -142,7 +142,7 @@ Conceptually, MapReduce sits **between declarative and imperative**:
 
 Sample documents (e.g., `Carcharodon carcharias` with 3 animals on Dec 25, 1995; `Carcharias taurus` with 4 animals on Dec 12, 1995):
 
-**PostgreSQL (Declarative SQL, `Book p. 47 | PDF p. 69`):**
+**PostgreSQL (Declarative SQL, `Book p. 46 | PDF p. 68`):**
 ```sql
 SELECT date_trunc('month', observation_timestamp) AS observation_month,
        sum(num_animals) AS total_animals
@@ -200,7 +200,7 @@ Both `map` and `reduce` must be **pure functions**:
 ### Usability Problem & The MongoDB Aggregation Pipeline (`Book pp. 48–49 | PDF pp. 70–71`)
 Coordinating two separate JavaScript functions (`map` and `reduce`) is more error-prone than writing a single query, and opaque JS functions limit what a query optimizer can optimize.
 
-Consequently, **MongoDB 2.2** introduced the JSON-based **aggregation pipeline** (`Book p. 49 | PDF p. 71`):
+Consequently, **MongoDB 2.2** introduced the JSON-based **aggregation pipeline** (`Book p. 48 | PDF p. 70`):
 
 ```javascript
 db.observations.aggregate([
@@ -224,7 +224,7 @@ flowchart LR
     Stage2 --> Res["Aggregated Monthly Shark Totals"]
 ```
 
-*Explanation:* Each pipeline stage transforms a stream of documents declaratively. As Kleppmann wryly observes, NoSQL databases that started by rejecting SQL ended up ***"accidentally reinventing SQL, albeit in disguise"*** (`Book p. 49 | PDF p. 71`)—because a declarative query language gives the optimizer far more leverage than raw MapReduce callbacks.
+*Explanation:* Each pipeline stage transforms a stream of documents declaratively. As Kleppmann wryly observes, NoSQL databases that started by rejecting SQL ended up ***"accidentally reinventing SQL, albeit in disguise"*** (`Book p. 48 | PDF p. 70`)—because a declarative query language gives the optimizer far more leverage than raw MapReduce callbacks.
 
 > **Additional implementation example — not in book:** In MongoDB, adding a third stage `{ $sort: { "_id.year": 1, "_id.month": 1 } }` orders the output chronologically, mirroring SQL's `ORDER BY observation_month`.
 

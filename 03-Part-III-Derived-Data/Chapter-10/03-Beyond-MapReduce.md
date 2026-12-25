@@ -186,6 +186,7 @@ The defining assumption of **batch processing** is that **input is bounded**—i
 from pyspark.sql import SparkSession, functions as F
 
 spark = SparkSession.builder.appName("ch10-demo").getOrCreate()
+reference_year = 2026  # Pass explicitly (never read wall-clock inside job!)
 
 events = spark.read.parquet("hdfs:///data/activity_events")      # Large fact table
 users  = spark.read.parquet("hdfs:///data/user_profiles_snap")   # Snapshot dimension table
@@ -195,7 +196,7 @@ users  = spark.read.parquet("hdfs:///data/user_profiles_snap")   # Snapshot dime
 result = (
     events.select("user_id", "url")
     .join(F.broadcast(users.select("user_id", "birth_year")), on="user_id", how="inner")
-    .withColumn("age_bracket", (F.floor((2026 - F.col("birth_year")) / 10) * 10))
+    .withColumn("age_bracket", (F.floor((F.lit(reference_year) - F.col("birth_year")) / 10) * 10))
     .groupBy("url", "age_bracket")
     .count()
     .orderBy(F.desc("count"))
