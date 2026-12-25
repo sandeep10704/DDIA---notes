@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Designing Data-Intensive Applications — Study Notes</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar-bg: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-bg: #ddf4ff;
+      --hover: #eaeef2;
+      --card-bg: #f6f8fa;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
+      --sidebar-w: 300px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { background: var(--hover); }
+    .btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .search-box {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .search-box:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+    .tree details {
+      margin: 2px 0;
+    }
+    .tree summary {
+      cursor: pointer;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tree summary::-webkit-details-marker { display: none; }
+    .tree summary::before {
+      content: "▸";
+      font-size: 11px;
+      color: var(--muted);
+      width: 12px;
+      flex-shrink: 0;
+    }
+    .tree details[open] > summary::before { content: "▾"; }
+    .tree summary:hover { background: var(--hover); }
+    .tree summary.selected {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+    .summary-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .count {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .tree-children {
+      margin-left: 14px;
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
+    }
+    .tree-file {
+      display: block;
+      padding: 3px 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tree-file:hover {
+      background: var(--hover);
+      color: var(--accent);
+    }
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 36px 48px;
+      max-width: 980px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 26px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 18px;
+    }
+    .breadcrumb {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .breadcrumb a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      border-radius: 6px;
+      padding: 10px 14px;
+      min-width: 130px;
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin: 18px 0 22px;
+    }
+    .notice > strong { display: block; margin-bottom: 4px; }
+    .notice ol { margin: 6px 0 0 18px; padding: 0; }
+    .notice li { margin: 2px 0; }
+    .notice a { color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--card-bg);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    .file-table th, .file-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .file-table th {
+      background: var(--card-bg);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .file-table a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .file-table a:hover { text-decoration: underline; }
+    .path-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px 0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--hover);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    @media (max-width: 820px) {
+      .topbar { display: flex; }
+      .layout { display: block; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        z-index: 30;
+        left: 0;
+        top: 0;
+        width: min(320px, 88vw);
+        height: 100vh;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.14);
+      }
+      .sidebar.open { display: block; }
+      .main { padding: 18px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuToggle" type="button">Menu</button>
+    <span style="font-size:14px;font-weight:600;">DDIA Study Notes</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Folder Navigation">
+      <div class="brand">DDIA — Study Notes</div>
+      <div class="nav-actions">
+        <button class="btn active" id="homeBtn" type="button">Home</button>
+        <button class="btn" id="expandBtn" type="button">Expand</button>
+        <button class="btn" id="collapseBtn" type="button">Collapse</button>
+      </div>
+      <input type="search" id="searchInput" class="search-box" placeholder="Search filenames..." aria-label="Search Markdown files by filename">
+      <nav class="tree" id="navTree"></nav>
+    </aside>
+
+    <main class="main" id="mainArea"></main>
+  </div>
+
+  <script>
+    const TREE = [
+  {
+    "id": "00-Overview",
+    "name": "00-Overview",
+    "label": "Overview & Roadmap",
+    "files": [
+      {
+        "name": "01-Book-Overview-and-Preface.md",
+        "label": "01 Book Overview and Preface",
+        "path": "00-Overview/01-Book-Overview-and-Preface.md"
+      },
+      {
+        "name": "02-Learning-Roadmap.md",
+        "label": "02 Learning Roadmap",
+        "path": "00-Overview/02-Learning-Roadmap.md"
+      },
+      {
+        "name": "03-PDF-Structure-and-Page-Map.md",
+        "label": "03 PDF Structure and Page Map",
+        "path": "00-Overview/03-PDF-Structure-and-Page-Map.md"
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "01-Part-I-Foundations",
+    "name": "01-Part-I-Foundations",
+    "label": "Part I — Foundations of Data Systems",
+    "files": [],
+    "children": [
+      {
+        "id": "01-Part-I-Foundations/Chapter-01",
+        "name": "Chapter-01",
+        "label": "Chapter 1 — Reliable, Scalable, Maintainable",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "01-Part-I-Foundations/Chapter-01/README.md"
+          },
+          {
+            "name": "01-Thinking-About-Data-Systems.md",
+            "label": "01 Thinking About Data Systems",
+            "path": "01-Part-I-Foundations/Chapter-01/01-Thinking-About-Data-Systems.md"
+          },
+          {
+            "name": "02-Reliability.md",
+            "label": "02 Reliability",
+            "path": "01-Part-I-Foundations/Chapter-01/02-Reliability.md"
+          },
+          {
+            "name": "03-Scalability.md",
+            "label": "03 Scalability",
+            "path": "01-Part-I-Foundations/Chapter-01/03-Scalability.md"
+          },
+          {
+            "name": "04-Maintainability.md",
+            "label": "04 Maintainability",
+            "path": "01-Part-I-Foundations/Chapter-01/04-Maintainability.md"
+          },
+          {
+            "name": "05-Tradeoffs-and-Summary.md",
+            "label": "05 Tradeoffs and Summary",
+            "path": "01-Part-I-Foundations/Chapter-01/05-Tradeoffs-and-Summary.md"
+          },
+          {
+            "name": "06-Interview-Questions.md",
+            "label": "06 Interview Questions",
+            "path": "01-Part-I-Foundations/Chapter-01/06-Interview-Questions.md"
+          },
+          {
+            "name": "07-Revision-Notes.md",
+            "label": "07 Revision Notes",
+            "path": "01-Part-I-Foundations/Chapter-01/07-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "01-Part-I-Foundations/Chapter-02",
+        "name": "Chapter-02",
+        "label": "Chapter 2 — Data Models and Query Languages",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "01-Part-I-Foundations/Chapter-02/README.md"
+          },
+          {
+            "name": "01-Relational-vs-Document-Model.md",
+            "label": "01 Relational vs Document Model",
+            "path": "01-Part-I-Foundations/Chapter-02/01-Relational-vs-Document-Model.md"
+          },
+          {
+            "name": "02-Query-Languages-for-Data.md",
+            "label": "02 Query Languages for Data",
+            "path": "01-Part-I-Foundations/Chapter-02/02-Query-Languages-for-Data.md"
+          },
+          {
+            "name": "03-Graph-Like-Data-Models.md",
+            "label": "03 Graph Like Data Models",
+            "path": "01-Part-I-Foundations/Chapter-02/03-Graph-Like-Data-Models.md"
+          },
+          {
+            "name": "04-Tradeoffs-and-Comparisons.md",
+            "label": "04 Tradeoffs and Comparisons",
+            "path": "01-Part-I-Foundations/Chapter-02/04-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "05-Interview-Questions.md",
+            "label": "05 Interview Questions",
+            "path": "01-Part-I-Foundations/Chapter-02/05-Interview-Questions.md"
+          },
+          {
+            "name": "06-Revision-Notes.md",
+            "label": "06 Revision Notes",
+            "path": "01-Part-I-Foundations/Chapter-02/06-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "01-Part-I-Foundations/Chapter-03",
+        "name": "Chapter-03",
+        "label": "Chapter 3 — Storage and Retrieval",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "01-Part-I-Foundations/Chapter-03/README.md"
+          },
+          {
+            "name": "01-Data-Structures-That-Power-Your-Database.md",
+            "label": "01 Data Structures That Power Your Database",
+            "path": "01-Part-I-Foundations/Chapter-03/01-Data-Structures-That-Power-Your-Database.md"
+          },
+          {
+            "name": "02-Transaction-Processing-or-Analytics.md",
+            "label": "02 Transaction Processing or Analytics",
+            "path": "01-Part-I-Foundations/Chapter-03/02-Transaction-Processing-or-Analytics.md"
+          },
+          {
+            "name": "03-Column-Oriented-Storage.md",
+            "label": "03 Column Oriented Storage",
+            "path": "01-Part-I-Foundations/Chapter-03/03-Column-Oriented-Storage.md"
+          },
+          {
+            "name": "04-Tradeoffs-and-Comparisons.md",
+            "label": "04 Tradeoffs and Comparisons",
+            "path": "01-Part-I-Foundations/Chapter-03/04-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "05-Interview-Questions.md",
+            "label": "05 Interview Questions",
+            "path": "01-Part-I-Foundations/Chapter-03/05-Interview-Questions.md"
+          },
+          {
+            "name": "06-Revision-Notes.md",
+            "label": "06 Revision Notes",
+            "path": "01-Part-I-Foundations/Chapter-03/06-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "01-Part-I-Foundations/Chapter-04",
+        "name": "Chapter-04",
+        "label": "Chapter 4 — Encoding and Evolution",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "01-Part-I-Foundations/Chapter-04/README.md"
+          },
+          {
+            "name": "01-Formats-for-Encoding-Data.md",
+            "label": "01 Formats for Encoding Data",
+            "path": "01-Part-I-Foundations/Chapter-04/01-Formats-for-Encoding-Data.md"
+          },
+          {
+            "name": "02-Modes-of-Dataflow.md",
+            "label": "02 Modes of Dataflow",
+            "path": "01-Part-I-Foundations/Chapter-04/02-Modes-of-Dataflow.md"
+          },
+          {
+            "name": "03-Compatibility-and-Tradeoffs.md",
+            "label": "03 Compatibility and Tradeoffs",
+            "path": "01-Part-I-Foundations/Chapter-04/03-Compatibility-and-Tradeoffs.md"
+          },
+          {
+            "name": "04-Interview-Questions.md",
+            "label": "04 Interview Questions",
+            "path": "01-Part-I-Foundations/Chapter-04/04-Interview-Questions.md"
+          },
+          {
+            "name": "05-Revision-Notes.md",
+            "label": "05 Revision Notes",
+            "path": "01-Part-I-Foundations/Chapter-04/05-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "02-Part-II-Distributed-Data",
+    "name": "02-Part-II-Distributed-Data",
+    "label": "Part II — Distributed Data",
+    "files": [],
+    "children": [
+      {
+        "id": "02-Part-II-Distributed-Data/Chapter-05",
+        "name": "Chapter-05",
+        "label": "Chapter 5 — Replication",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/README.md"
+          },
+          {
+            "name": "01-Leaders-and-Followers.md",
+            "label": "01 Leaders and Followers",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/01-Leaders-and-Followers.md"
+          },
+          {
+            "name": "02-Problems-with-Replication-Lag.md",
+            "label": "02 Problems with Replication Lag",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/02-Problems-with-Replication-Lag.md"
+          },
+          {
+            "name": "03-Multi-Leader-Replication.md",
+            "label": "03 Multi Leader Replication",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/03-Multi-Leader-Replication.md"
+          },
+          {
+            "name": "04-Leaderless-Replication.md",
+            "label": "04 Leaderless Replication",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/04-Leaderless-Replication.md"
+          },
+          {
+            "name": "05-Tradeoffs-and-Comparisons.md",
+            "label": "05 Tradeoffs and Comparisons",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/05-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "06-Interview-Questions.md",
+            "label": "06 Interview Questions",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/06-Interview-Questions.md"
+          },
+          {
+            "name": "07-Revision-Notes.md",
+            "label": "07 Revision Notes",
+            "path": "02-Part-II-Distributed-Data/Chapter-05/07-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "02-Part-II-Distributed-Data/Chapter-06",
+        "name": "Chapter-06",
+        "label": "Chapter 6 — Partitioning",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/README.md"
+          },
+          {
+            "name": "01-Partitioning-and-Replication.md",
+            "label": "01 Partitioning and Replication",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/01-Partitioning-and-Replication.md"
+          },
+          {
+            "name": "02-Partitioning-of-Key-Value-Data.md",
+            "label": "02 Partitioning of Key Value Data",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/02-Partitioning-of-Key-Value-Data.md"
+          },
+          {
+            "name": "03-Partitioning-and-Secondary-Indexes.md",
+            "label": "03 Partitioning and Secondary Indexes",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/03-Partitioning-and-Secondary-Indexes.md"
+          },
+          {
+            "name": "04-Rebalancing-Partitions.md",
+            "label": "04 Rebalancing Partitions",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/04-Rebalancing-Partitions.md"
+          },
+          {
+            "name": "05-Request-Routing.md",
+            "label": "05 Request Routing",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/05-Request-Routing.md"
+          },
+          {
+            "name": "06-Tradeoffs-and-Comparisons.md",
+            "label": "06 Tradeoffs and Comparisons",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/06-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "07-Interview-Questions.md",
+            "label": "07 Interview Questions",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/07-Interview-Questions.md"
+          },
+          {
+            "name": "08-Revision-Notes.md",
+            "label": "08 Revision Notes",
+            "path": "02-Part-II-Distributed-Data/Chapter-06/08-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "02-Part-II-Distributed-Data/Chapter-07",
+        "name": "Chapter-07",
+        "label": "Chapter 7 — Transactions",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/README.md"
+          },
+          {
+            "name": "01-Concept-of-a-Transaction.md",
+            "label": "01 Concept of a Transaction",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/01-Concept-of-a-Transaction.md"
+          },
+          {
+            "name": "02-Weak-Isolation-Levels.md",
+            "label": "02 Weak Isolation Levels",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/02-Weak-Isolation-Levels.md"
+          },
+          {
+            "name": "03-Serializability.md",
+            "label": "03 Serializability",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/03-Serializability.md"
+          },
+          {
+            "name": "04-Tradeoffs-and-Comparisons.md",
+            "label": "04 Tradeoffs and Comparisons",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/04-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "05-Interview-Questions.md",
+            "label": "05 Interview Questions",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/05-Interview-Questions.md"
+          },
+          {
+            "name": "06-Revision-Notes.md",
+            "label": "06 Revision Notes",
+            "path": "02-Part-II-Distributed-Data/Chapter-07/06-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "02-Part-II-Distributed-Data/Chapter-08",
+        "name": "Chapter-08",
+        "label": "Chapter 8 — Trouble with Distributed Systems",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/README.md"
+          },
+          {
+            "name": "01-Faults-and-Partial-Failures.md",
+            "label": "01 Faults and Partial Failures",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/01-Faults-and-Partial-Failures.md"
+          },
+          {
+            "name": "02-Unreliable-Networks.md",
+            "label": "02 Unreliable Networks",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/02-Unreliable-Networks.md"
+          },
+          {
+            "name": "03-Unreliable-Clocks.md",
+            "label": "03 Unreliable Clocks",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/03-Unreliable-Clocks.md"
+          },
+          {
+            "name": "04-Knowledge-Truth-and-Lies.md",
+            "label": "04 Knowledge Truth and Lies",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/04-Knowledge-Truth-and-Lies.md"
+          },
+          {
+            "name": "05-Tradeoffs-and-Summary.md",
+            "label": "05 Tradeoffs and Summary",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/05-Tradeoffs-and-Summary.md"
+          },
+          {
+            "name": "06-Interview-Questions.md",
+            "label": "06 Interview Questions",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/06-Interview-Questions.md"
+          },
+          {
+            "name": "07-Revision-Notes.md",
+            "label": "07 Revision Notes",
+            "path": "02-Part-II-Distributed-Data/Chapter-08/07-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "02-Part-II-Distributed-Data/Chapter-09",
+        "name": "Chapter-09",
+        "label": "Chapter 9 — Consistency and Consensus",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/README.md"
+          },
+          {
+            "name": "01-Consistency-Guarantees.md",
+            "label": "01 Consistency Guarantees",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/01-Consistency-Guarantees.md"
+          },
+          {
+            "name": "02-Linearizability.md",
+            "label": "02 Linearizability",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/02-Linearizability.md"
+          },
+          {
+            "name": "03-Ordering-Guarantees.md",
+            "label": "03 Ordering Guarantees",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/03-Ordering-Guarantees.md"
+          },
+          {
+            "name": "04-Distributed-Transactions-and-Consensus.md",
+            "label": "04 Distributed Transactions and Consensus",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/04-Distributed-Transactions-and-Consensus.md"
+          },
+          {
+            "name": "05-Tradeoffs-and-Comparisons.md",
+            "label": "05 Tradeoffs and Comparisons",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/05-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "06-Interview-Questions.md",
+            "label": "06 Interview Questions",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/06-Interview-Questions.md"
+          },
+          {
+            "name": "07-Revision-Notes.md",
+            "label": "07 Revision Notes",
+            "path": "02-Part-II-Distributed-Data/Chapter-09/07-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "03-Part-III-Derived-Data",
+    "name": "03-Part-III-Derived-Data",
+    "label": "Part III — Derived Data",
+    "files": [],
+    "children": [
+      {
+        "id": "03-Part-III-Derived-Data/Chapter-10",
+        "name": "Chapter-10",
+        "label": "Chapter 10 — Batch Processing",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "03-Part-III-Derived-Data/Chapter-10/README.md"
+          },
+          {
+            "name": "01-Batch-Processing-with-Unix-Tools.md",
+            "label": "01 Batch Processing with Unix Tools",
+            "path": "03-Part-III-Derived-Data/Chapter-10/01-Batch-Processing-with-Unix-Tools.md"
+          },
+          {
+            "name": "02-MapReduce-and-Distributed-Filesystems.md",
+            "label": "02 MapReduce and Distributed Filesystems",
+            "path": "03-Part-III-Derived-Data/Chapter-10/02-MapReduce-and-Distributed-Filesystems.md"
+          },
+          {
+            "name": "03-Beyond-MapReduce.md",
+            "label": "03 Beyond MapReduce",
+            "path": "03-Part-III-Derived-Data/Chapter-10/03-Beyond-MapReduce.md"
+          },
+          {
+            "name": "04-Tradeoffs-and-Comparisons.md",
+            "label": "04 Tradeoffs and Comparisons",
+            "path": "03-Part-III-Derived-Data/Chapter-10/04-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "05-Interview-Questions.md",
+            "label": "05 Interview Questions",
+            "path": "03-Part-III-Derived-Data/Chapter-10/05-Interview-Questions.md"
+          },
+          {
+            "name": "06-Revision-Notes.md",
+            "label": "06 Revision Notes",
+            "path": "03-Part-III-Derived-Data/Chapter-10/06-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "03-Part-III-Derived-Data/Chapter-11",
+        "name": "Chapter-11",
+        "label": "Chapter 11 — Stream Processing",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "03-Part-III-Derived-Data/Chapter-11/README.md"
+          },
+          {
+            "name": "01-Transmitting-Event-Streams.md",
+            "label": "01 Transmitting Event Streams",
+            "path": "03-Part-III-Derived-Data/Chapter-11/01-Transmitting-Event-Streams.md"
+          },
+          {
+            "name": "02-Databases-and-Streams.md",
+            "label": "02 Databases and Streams",
+            "path": "03-Part-III-Derived-Data/Chapter-11/02-Databases-and-Streams.md"
+          },
+          {
+            "name": "03-Processing-Streams.md",
+            "label": "03 Processing Streams",
+            "path": "03-Part-III-Derived-Data/Chapter-11/03-Processing-Streams.md"
+          },
+          {
+            "name": "04-Tradeoffs-and-Comparisons.md",
+            "label": "04 Tradeoffs and Comparisons",
+            "path": "03-Part-III-Derived-Data/Chapter-11/04-Tradeoffs-and-Comparisons.md"
+          },
+          {
+            "name": "05-Interview-Questions.md",
+            "label": "05 Interview Questions",
+            "path": "03-Part-III-Derived-Data/Chapter-11/05-Interview-Questions.md"
+          },
+          {
+            "name": "06-Revision-Notes.md",
+            "label": "06 Revision Notes",
+            "path": "03-Part-III-Derived-Data/Chapter-11/06-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      },
+      {
+        "id": "03-Part-III-Derived-Data/Chapter-12",
+        "name": "Chapter-12",
+        "label": "Chapter 12 — The Future of Data Systems",
+        "files": [
+          {
+            "name": "README.md",
+            "label": "README (Chapter Overview)",
+            "path": "03-Part-III-Derived-Data/Chapter-12/README.md"
+          },
+          {
+            "name": "01-Data-Integration.md",
+            "label": "01 Data Integration",
+            "path": "03-Part-III-Derived-Data/Chapter-12/01-Data-Integration.md"
+          },
+          {
+            "name": "02-Unbundling-Databases.md",
+            "label": "02 Unbundling Databases",
+            "path": "03-Part-III-Derived-Data/Chapter-12/02-Unbundling-Databases.md"
+          },
+          {
+            "name": "03-Aiming-for-Correctness.md",
+            "label": "03 Aiming for Correctness",
+            "path": "03-Part-III-Derived-Data/Chapter-12/03-Aiming-for-Correctness.md"
+          },
+          {
+            "name": "04-Doing-the-Right-Thing.md",
+            "label": "04 Doing the Right Thing",
+            "path": "03-Part-III-Derived-Data/Chapter-12/04-Doing-the-Right-Thing.md"
+          },
+          {
+            "name": "05-Tradeoffs-and-Summary.md",
+            "label": "05 Tradeoffs and Summary",
+            "path": "03-Part-III-Derived-Data/Chapter-12/05-Tradeoffs-and-Summary.md"
+          },
+          {
+            "name": "06-Interview-Questions.md",
+            "label": "06 Interview Questions",
+            "path": "03-Part-III-Derived-Data/Chapter-12/06-Interview-Questions.md"
+          },
+          {
+            "name": "07-Revision-Notes.md",
+            "label": "07 Revision Notes",
+            "path": "03-Part-III-Derived-Data/Chapter-12/07-Revision-Notes.md"
+          }
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "04-Appendix-and-References",
+    "name": "04-Appendix-and-References",
+    "label": "References & Part Introductions",
+    "files": [
+      {
+        "name": "01-Part-Introductions-Summary.md",
+        "label": "01 Part Introductions Summary",
+        "path": "04-Appendix-and-References/01-Part-Introductions-Summary.md"
+      },
+      {
+        "name": "02-References-and-Further-Reading.md",
+        "label": "02 References and Further Reading",
+        "path": "04-Appendix-and-References/02-References-and-Further-Reading.md"
+      },
+      {
+        "name": "03-PDF-Extraction-and-Image-Notes.md",
+        "label": "03 PDF Extraction and Image Notes",
+        "path": "04-Appendix-and-References/03-PDF-Extraction-and-Image-Notes.md"
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "05-Global-Revision",
+    "name": "05-Global-Revision",
+    "label": "Global Revision & Synthesis",
+    "files": [
+      {
+        "name": "01-Complete-Book-Summary.md",
+        "label": "01 Complete Book Summary",
+        "path": "05-Global-Revision/01-Complete-Book-Summary.md"
+      },
+      {
+        "name": "02-Distributed-Systems-Fundamentals.md",
+        "label": "02 Distributed Systems Fundamentals",
+        "path": "05-Global-Revision/02-Distributed-Systems-Fundamentals.md"
+      },
+      {
+        "name": "03-Database-Architecture-Reference.md",
+        "label": "03 Database Architecture Reference",
+        "path": "05-Global-Revision/03-Database-Architecture-Reference.md"
+      },
+      {
+        "name": "04-Replication-and-Partitioning-Reference.md",
+        "label": "04 Replication and Partitioning Reference",
+        "path": "05-Global-Revision/04-Replication-and-Partitioning-Reference.md"
+      },
+      {
+        "name": "05-Transactions-and-Consistency-Reference.md",
+        "label": "05 Transactions and Consistency Reference",
+        "path": "05-Global-Revision/05-Transactions-and-Consistency-Reference.md"
+      },
+      {
+        "name": "06-Stream-and-Batch-Processing-Reference.md",
+        "label": "06 Stream and Batch Processing Reference",
+        "path": "05-Global-Revision/06-Stream-and-Batch-Processing-Reference.md"
+      },
+      {
+        "name": "07-System-Design-Tradeoffs.md",
+        "label": "07 System Design Tradeoffs",
+        "path": "05-Global-Revision/07-System-Design-Tradeoffs.md"
+      },
+      {
+        "name": "08-Most-Important-Diagrams.md",
+        "label": "08 Most Important Diagrams",
+        "path": "05-Global-Revision/08-Most-Important-Diagrams.md"
+      },
+      {
+        "name": "09-Interview-Preparation-Handbook.md",
+        "label": "09 Interview Preparation Handbook",
+        "path": "05-Global-Revision/09-Interview-Preparation-Handbook.md"
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "06-Diagrams",
+    "name": "06-Diagrams",
+    "label": "Diagrams & Visual References",
+    "files": [
+      {
+        "name": "01-Centralized-vs-Distributed-Architecture.md",
+        "label": "01 Centralized vs Distributed Architecture",
+        "path": "06-Diagrams/01-Centralized-vs-Distributed-Architecture.md"
+      },
+      {
+        "name": "02-Database-Architecture.md",
+        "label": "02 Database Architecture",
+        "path": "06-Diagrams/02-Database-Architecture.md"
+      },
+      {
+        "name": "03-Replication-Architecture.md",
+        "label": "03 Replication Architecture",
+        "path": "06-Diagrams/03-Replication-Architecture.md"
+      },
+      {
+        "name": "04-Partitioning-Architecture.md",
+        "label": "04 Partitioning Architecture",
+        "path": "06-Diagrams/04-Partitioning-Architecture.md"
+      },
+      {
+        "name": "05-Transaction-Processing.md",
+        "label": "05 Transaction Processing",
+        "path": "06-Diagrams/05-Transaction-Processing.md"
+      },
+      {
+        "name": "06-Distributed-System-Communication.md",
+        "label": "06 Distributed System Communication",
+        "path": "06-Diagrams/06-Distributed-System-Communication.md"
+      },
+      {
+        "name": "07-Stream-and-Batch-Processing.md",
+        "label": "07 Stream and Batch Processing",
+        "path": "06-Diagrams/07-Stream-and-Batch-Processing.md"
+      },
+      {
+        "name": "08-Data-Integration-and-Unbundling.md",
+        "label": "08 Data Integration and Unbundling",
+        "path": "06-Diagrams/08-Data-Integration-and-Unbundling.md"
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "07-Glossary",
+    "name": "07-Glossary",
+    "label": "Glossary",
+    "files": [
+      {
+        "name": "README.md",
+        "label": "README (Chapter Overview)",
+        "path": "07-Glossary/README.md"
+      },
+      {
+        "name": "A-F.md",
+        "label": "A F",
+        "path": "07-Glossary/A-F.md"
+      },
+      {
+        "name": "G-L.md",
+        "label": "G L",
+        "path": "07-Glossary/G-L.md"
+      },
+      {
+        "name": "M-R.md",
+        "label": "M R",
+        "path": "07-Glossary/M-R.md"
+      },
+      {
+        "name": "S-Z.md",
+        "label": "S Z",
+        "path": "07-Glossary/S-Z.md"
+      }
+    ],
+    "children": []
+  },
+  {
+    "id": "root-reference",
+    "name": "Study Guides & Reference",
+    "label": "Study Guides & Reference",
+    "files": [
+      {
+        "name": "INDEX.md",
+        "label": "INDEX",
+        "path": "INDEX.md"
+      },
+      {
+        "name": "MISSING-TOPICS.md",
+        "label": "MISSING TOPICS",
+        "path": "MISSING-TOPICS.md"
+      },
+      {
+        "name": "QUALITY-AUDIT.md",
+        "label": "QUALITY AUDIT",
+        "path": "QUALITY-AUDIT.md"
+      },
+      {
+        "name": "STUDY-PRIORITY.md",
+        "label": "STUDY PRIORITY",
+        "path": "STUDY-PRIORITY.md"
+      },
+      {
+        "name": "TECHNICAL-CORRECTIONS.md",
+        "label": "TECHNICAL CORRECTIONS",
+        "path": "TECHNICAL-CORRECTIONS.md"
+      }
+    ],
+    "children": []
+  }
+];
+    const STATS = { sections: 9, chapters: 12, files: 123 };
+
+    const navTree = document.getElementById("navTree");
+    const mainArea = document.getElementById("mainArea");
+    const searchInput = document.getElementById("searchInput");
+    const homeBtn = document.getElementById("homeBtn");
+    const sidebar = document.getElementById("sidebar");
+
+    let selectedId = null;
+
+    function flattenFiles() {
+      const out = [];
+      for (const sec of TREE) {
+        for (const f of sec.files) out.push({ ...f, folder: sec.label, folderId: sec.id });
+        for (const ch of sec.children) {
+          for (const f of ch.files) out.push({ ...f, folder: ch.label, folderId: ch.id });
+        }
+      }
+      return out;
+    }
+    const ALL_FILES = flattenFiles();
+
+    function findNode(id) {
+      for (const sec of TREE) {
+        if (sec.id === id) return { node: sec, parent: null };
+        for (const ch of sec.children) {
+          if (ch.id === id) return { node: ch, parent: sec };
+        }
+      }
+      return null;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderSidebar(query = "") {
+      const q = query.trim().toLowerCase();
+      let html = "";
+
+      for (const sec of TREE) {
+        const secDirect = sec.files.filter(f => !q || f.name.toLowerCase().includes(q) || f.path.toLowerCase().includes(q));
+        const matchedChildren = sec.children.map(ch => ({
+          ...ch,
+          matchedFiles: ch.files.filter(f => !q || f.name.toLowerCase().includes(q) || f.path.toLowerCase().includes(q))
+        })).filter(ch => !q || ch.matchedFiles.length > 0);
+
+        if (q && secDirect.length === 0 && matchedChildren.length === 0) continue;
+
+        const secCount = secDirect.length + matchedChildren.reduce((s, c) => s + c.matchedFiles.length, 0);
+        const isOpen = q ? " open" : ((sec.id === "00-Overview" || selectedId === sec.id || sec.children.some(c => c.id === selectedId)) ? " open" : "");
+        const selCls = selectedId === sec.id ? " selected" : "";
+
+        html += `<details${isOpen}>
+          <summary class="${selCls}" data-folder="${escapeHtml(sec.id)}">
+            <span class="summary-title">${escapeHtml(sec.label)}</span>
+            <span class="count">${secCount}</span>
+          </summary>
+          <div class="tree-children">`;
+
+        for (const f of secDirect) {
+          html += `<a class="tree-file" href="${escapeHtml(f.path)}" title="${escapeHtml(f.path)}">${escapeHtml(f.name)}</a>`;
+        }
+        for (const ch of matchedChildren) {
+          const chOpen = (q || selectedId === ch.id) ? " open" : "";
+          const chSel = selectedId === ch.id ? " selected" : "";
+          html += `<details${chOpen}>
+            <summary class="${chSel}" data-folder="${escapeHtml(ch.id)}">
+              <span class="summary-title">${escapeHtml(ch.label)}</span>
+              <span class="count">${ch.matchedFiles.length}</span>
+            </summary>
+            <div class="tree-children">`;
+          for (const f of ch.matchedFiles) {
+            html += `<a class="tree-file" href="${escapeHtml(f.path)}" title="${escapeHtml(f.path)}">${escapeHtml(f.name)}</a>`;
+          }
+          html += `</div></details>`;
+        }
+        html += `</div></details>`;
+      }
+
+      navTree.innerHTML = html || `<div class="empty" style="font-size:12.5px;padding:8px;">No matching files.</div>`;
+
+      navTree.querySelectorAll("summary[data-folder]").forEach(el => {
+        el.addEventListener("click", (ev) => {
+          const id = el.getAttribute("data-folder");
+          selectedId = id;
+          homeBtn.classList.remove("active");
+          navTree.querySelectorAll("summary.selected").forEach(s => s.classList.remove("selected"));
+          el.classList.add("selected");
+          renderFolder(id);
+          if (window.innerWidth <= 820) sidebar.classList.remove("open");
+        });
+      });
+    }
+
+    function renderHome() {
+      selectedId = null;
+      homeBtn.classList.add("active");
+      navTree.querySelectorAll("summary.selected").forEach(s => s.classList.remove("selected"));
+
+      let cards = "";
+      for (const sec of TREE) {
+        const fileCount = sec.files.length + sec.children.reduce((s, c) => s + c.files.length, 0);
+        const subInfo = sec.children.length ? `${sec.children.length} chapters · ${fileCount} files` : `${fileCount} files`;
+        cards += `<button class="card" type="button" data-open-folder="${escapeHtml(sec.id)}">
+          <div class="card-title">${escapeHtml(sec.label)}</div>
+          <div class="card-meta">${escapeHtml(subInfo)}</div>
+        </button>`;
+      }
+
+      mainArea.innerHTML = `
+        <h1>Designing Data-Intensive Applications — Study Notes</h1>
+        <p class="subtitle">Local browser index for the original Markdown knowledge base. Clicking any file opens the original <code>.md</code> file directly in Chrome.</p>
+        <div class="stats">
+          <div class="stat"><span class="stat-num">${STATS.chapters}</span><span class="stat-lbl">Chapters</span></div>
+          <div class="stat"><span class="stat-num">${STATS.sections}</span><span class="stat-lbl">Top-Level Sections</span></div>
+          <div class="stat"><span class="stat-num">${STATS.files}</span><span class="stat-lbl">Markdown Files</span></div>
+        </div>
+        <div class="notice">
+          <strong>Viewing Markdown Files Directly in Chrome</strong>
+          To render headings, tables, syntax-highlighted code, Mermaid diagrams, and LaTeX math when opening <code>.md</code> files directly:
+          <ol>
+            <li>Install <a href="https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdljpnjlaaficinfknp" target="_blank" rel="noopener">Markdown Viewer (Chrome Web Store)</a> (or Local Markdown Viewer).</li>
+            <li>Open <code>chrome://extensions/</code> in Chrome, find the extension, and click <strong>Details</strong>.</li>
+            <li>Toggle <strong>Allow access to file URLs</strong> to <strong>ON</strong>.</li>
+          </ol>
+        </div>
+        <h2>Sections</h2>
+        <div class="grid">${cards}</div>
+      `;
+
+      mainArea.querySelectorAll("[data-open-folder]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-open-folder");
+          selectedId = id;
+          homeBtn.classList.remove("active");
+          renderSidebar(searchInput.value);
+          renderFolder(id);
+        });
+      });
+    }
+
+    function renderFolder(id) {
+      const found = findNode(id);
+      if (!found) { renderHome(); return; }
+      const { node, parent } = found;
+
+      let bc = `<a href="#home" id="bcHome">Home</a>`;
+      if (parent) {
+        bc += ` / <a href="#${escapeHtml(parent.id)}" data-bc-folder="${escapeHtml(parent.id)}">${escapeHtml(parent.label)}</a>`;
+      }
+      bc += ` / ${escapeHtml(node.label)}`;
+
+      let body = `<div class="breadcrumb">${bc}</div><h1>${escapeHtml(node.label)}</h1>`;
+
+      if (node.children.length > 0) {
+        body += `<p class="subtitle">${node.children.length} chapters in this section.</p><div class="grid">`;
+        for (const ch of node.children) {
+          body += `<button class="card" type="button" data-open-folder="${escapeHtml(ch.id)}">
+            <div class="card-title">${escapeHtml(ch.label)}</div>
+            <div class="card-meta">${ch.files.length} Markdown files</div>
+          </button>`;
+        }
+        body += `</div>`;
+      }
+
+      if (node.files.length > 0) {
+        body += `<table class="file-table"><thead><tr><th>Markdown File</th><th>Relative Path</th></tr></thead><tbody>`;
+        for (const f of node.files) {
+          body += `<tr>
+            <td><a href="${escapeHtml(f.path)}">${escapeHtml(f.name)}</a></td>
+            <td class="path-mono">${escapeHtml(f.path)}</td>
+          </tr>`;
+        }
+        body += `</tbody></table>`;
+      }
+
+      mainArea.innerHTML = body;
+      const bcHome = document.getElementById("bcHome");
+      if (bcHome) bcHome.addEventListener("click", (e) => { e.preventDefault(); searchInput.value = ""; renderSidebar(""); renderHome(); });
+      mainArea.querySelectorAll("[data-bc-folder],[data-open-folder]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const tid = el.getAttribute("data-bc-folder") || el.getAttribute("data-open-folder");
+          selectedId = tid;
+          renderSidebar(searchInput.value);
+          renderFolder(tid);
+        });
+      });
+    }
+
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        if (selectedId) renderFolder(selectedId);
+        else renderHome();
+        return;
+      }
+      const matches = ALL_FILES.filter(f => f.name.toLowerCase().includes(q) || f.path.toLowerCase().includes(q));
+      let html = `<div class="breadcrumb"><a href="#home" id="srHome">Home</a> / Search</div>
+        <h1>Search results for “${escapeHtml(query.trim())}”</h1>
+        <p class="subtitle">${matches.length} matching file${matches.length === 1 ? "" : "s"}</p>`;
+      if (matches.length === 0) {
+        html += `<div class="empty">No Markdown filenames match that search term.</div>`;
+      } else {
+        html += `<table class="file-table"><thead><tr><th>Markdown File</th><th>Folder</th><th>Path</th></tr></thead><tbody>`;
+        for (const f of matches) {
+          html += `<tr>
+            <td><a href="${escapeHtml(f.path)}">${escapeHtml(f.name)}</a></td>
+            <td>${escapeHtml(f.folder)}</td>
+            <td class="path-mono">${escapeHtml(f.path)}</td>
+          </tr>`;
+        }
+        html += `</tbody></table>`;
+      }
+      mainArea.innerHTML = html;
+      document.getElementById("srHome").addEventListener("click", (e) => {
+        e.preventDefault(); searchInput.value = ""; renderSidebar(""); renderHome();
+      });
+    }
+
+    homeBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderSidebar("");
+      renderHome();
+      if (window.innerWidth <= 820) sidebar.classList.remove("open");
+    });
+    document.getElementById("expandBtn").addEventListener("click", () => {
+      navTree.querySelectorAll("details").forEach(d => { d.open = true; });
+    });
+    document.getElementById("collapseBtn").addEventListener("click", () => {
+      navTree.querySelectorAll("details").forEach(d => { d.open = false; });
+    });
+    searchInput.addEventListener("input", () => {
+      renderSidebar(searchInput.value);
+      renderSearch(searchInput.value);
+    });
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+
+    renderSidebar("");
+    renderHome();
+  </script>
+</body>
+</html>
